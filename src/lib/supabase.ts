@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Database } from './database.types.ts'
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from './env.ts'
 
 if (!isSupabaseConfigured) {
@@ -8,4 +9,4 @@ if (!isSupabaseConfigured) {
   )
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey)

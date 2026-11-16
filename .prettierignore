@@ -4,3 +4,4 @@ coverage
 package-lock.json
 *.md
 supabase
+src/lib/database.types.ts
