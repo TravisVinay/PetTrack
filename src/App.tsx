@@ -3,6 +3,7 @@ import AppLayout from './components/AppLayout.tsx'
 import AuthProvider from './features/auth/AuthProvider.tsx'
 import RequireAuth from './features/auth/RequireAuth.tsx'
 import SignInPage from './features/auth/SignInPage.tsx'
+import HouseholdGate from './features/household/HouseholdGate.tsx'
 import HealthPage from './features/health/HealthPage.tsx'
 import PetsPage from './features/pets/PetsPage.tsx'
 import SettingsPage from './features/settings/SettingsPage.tsx'
@@ -14,12 +15,14 @@ export default function App() {
       <Routes>
         <Route path="sign-in" element={<SignInPage />} />
         <Route element={<RequireAuth />}>
-          <Route element={<AppLayout />}>
-            <Route index element={<TodayPage />} />
-            <Route path="pets" element={<PetsPage />} />
-            <Route path="health" element={<HealthPage />} />
-            <Route path="settings" element={<SettingsPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+          <Route element={<HouseholdGate />}>
+            <Route element={<AppLayout />}>
+              <Route index element={<TodayPage />} />
+              <Route path="pets" element={<PetsPage />} />
+              <Route path="health" element={<HealthPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
           </Route>
         </Route>
       </Routes>

@@ -15,6 +15,8 @@ const fake = vi.hoisted(() => {
   }
   return {
     state,
+    fetchCurrentHousehold: vi.fn(),
+    createHousehold: vi.fn(),
     auth: {
       getSession: vi.fn(async () => ({
         data: { session: state.session },
@@ -39,7 +41,18 @@ vi.mock('./lib/env.ts', () => ({
   supabaseAnonKey: '',
 }))
 
+vi.mock('./features/household/householdApi.ts', () => ({
+  fetchCurrentHousehold: fake.fetchCurrentHousehold,
+  createHousehold: fake.createHousehold,
+}))
+
 const alice: FakeSession = { user: { id: 'u1', email: 'alice@example.com' } }
+
+const riveras = {
+  household: { id: 'h1', name: 'The Riveras' },
+  role: 'owner',
+  displayName: 'Alice',
+}
 
 /** What Supabase does after a successful sign-in or sign-out. */
 function emitAuthChange(session: FakeSession) {
@@ -59,6 +72,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   fake.state.session = null
   fake.state.listener = null
+  fake.fetchCurrentHousehold.mockResolvedValue(riveras)
 })
 
 describe('signed out', () => {
@@ -199,6 +213,59 @@ describe('signed in', () => {
 
   it('skips the sign-in page', async () => {
     renderApp('/sign-in')
+
+    expect(
+      await screen.findByRole('heading', { name: 'Today' }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows the household name in Settings', async () => {
+    renderApp('/settings')
+
+    expect(await screen.findByText('The Riveras')).toBeInTheDocument()
+    expect(fake.fetchCurrentHousehold).toHaveBeenCalledWith('u1')
+  })
+
+  it('asks a user with no household to create one, then lands on Today', async () => {
+    fake.fetchCurrentHousehold.mockResolvedValue(null)
+    fake.createHousehold.mockResolvedValue(riveras)
+    renderApp('/pets')
+
+    expect(
+      await screen.findByRole('heading', { name: 'Create your household' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+
+    await userEvent.type(screen.getByLabelText('Household name'), 'The Riveras')
+    await userEvent.type(screen.getByLabelText('Your name'), 'Alice')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Create household' }),
+    )
+
+    expect(fake.createHousehold).toHaveBeenCalledWith('The Riveras', 'Alice')
+    expect(
+      await screen.findByRole('heading', { name: 'Today' }),
+    ).toBeInTheDocument()
+  })
+
+  it('does not submit an empty household form', async () => {
+    fake.fetchCurrentHousehold.mockResolvedValue(null)
+    renderApp()
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Create household' }),
+    )
+
+    expect(screen.getByText('Give your household a name.')).toBeInTheDocument()
+    expect(fake.createHousehold).not.toHaveBeenCalled()
+  })
+
+  it('offers a retry when the household fails to load', async () => {
+    fake.fetchCurrentHousehold.mockRejectedValueOnce(new Error('Network down'))
+    renderApp()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Network down')
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(
       await screen.findByRole('heading', { name: 'Today' }),
