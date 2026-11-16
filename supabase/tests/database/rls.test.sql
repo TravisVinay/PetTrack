@@ -111,6 +111,10 @@ select is_empty(
   'Bob cannot see household A''s members'
 );
 select is_empty($$ select 1 from public.care_logs $$, 'Bob cannot read household A''s care logs');
+select is_empty(
+  $$ select 1 from public.last_care_logs $$,
+  'Bob cannot read household A''s logs through the last_care_logs view'
+);
 select is_empty($$ select 1 from public.medications $$, 'Bob cannot read household A''s medications');
 select is_empty($$ select 1 from public.medication_doses $$, 'Bob cannot read household A''s doses');
 select is_empty($$ select 1 from public.symptom_checks $$, 'Bob cannot read household A''s symptom checks');
@@ -222,6 +226,11 @@ select results_eq(
   $$ values (1) $$,
   'a new member sees the household''s care logs'
 );
+select results_eq(
+  $$ select type from public.last_care_logs $$,
+  $$ values ('fed') $$,
+  'a member sees their household''s latest logs through the view'
+);
 
 -- zero rows: only owners can delete a household or remove other members
 delete from public.households;
@@ -243,6 +252,11 @@ select set_config('request.jwt.claims', '{"role":"anon"}', true);
 
 select throws_ok($$ select * from public.pets $$, '42501', null, 'anon cannot read pets');
 select throws_ok($$ select * from public.households $$, '42501', null, 'anon cannot read households');
+select throws_ok(
+  $$ select * from public.last_care_logs $$,
+  '42501', null,
+  'anon cannot read the last_care_logs view'
+);
 select throws_ok(
   $$ select public.create_household('Nope', 'Nobody') $$,
   '42501', null,

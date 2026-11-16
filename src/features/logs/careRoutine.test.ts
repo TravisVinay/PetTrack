@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   cleanQuickLogs,
   defaultRoutine,
+  feedingProgress,
   feedingStatus,
+  lastDoneText,
+  progressText,
   feedingsError,
   lastToday,
   parseFeedings,
@@ -178,6 +181,65 @@ describe('lastToday', () => {
     const old = log({ type: 'bath', at: new Date(2026, 10, 3, 10) })
 
     expect(lastToday('p1', 'bath', [old], now)).toBeNull()
+  })
+})
+
+describe('lastDoneText', () => {
+  const text = (date: Date | null) =>
+    lastDoneText(date ? date.toISOString() : null, now)
+
+  it('says "Not yet" when it never happened', () => {
+    expect(text(null)).toBe('Not yet')
+    expect(lastDoneText('garbage', now)).toBe('Not yet')
+  })
+
+  it('says "Today" for any time today', () => {
+    expect(text(at(0, 1))).toBe('Today')
+    expect(text(at(14, 59))).toBe('Today')
+  })
+
+  it('counts calendar days, not 24-hour periods', () => {
+    expect(text(new Date(2026, 10, 14, 23, 59))).toBe('Yesterday')
+    expect(text(new Date(2026, 10, 14, 0, 1))).toBe('Yesterday')
+    expect(text(new Date(2026, 10, 13, 23, 59))).toBe('2 days ago')
+    expect(text(new Date(2026, 10, 3, 10))).toBe('12 days ago')
+  })
+
+  it('is not thrown off by a daylight-saving change', () => {
+    // US clocks went back on 1 Nov 2026, between these two dates.
+    expect(text(new Date(2026, 9, 31, 12))).toBe('15 days ago')
+  })
+})
+
+describe('feedingProgress', () => {
+  const pets = [
+    { id: 'p1', feedings: ['Breakfast', 'Dinner'] },
+    { id: 'p2', feedings: ['Breakfast', 'Dinner', 'Has kibble'] },
+    { id: 'p3', feedings: [] },
+  ]
+
+  it('counts checked items across pets', () => {
+    const logs = [
+      log({ label: 'Breakfast', at: at(8) }),
+      log({ pet_id: 'p2', label: 'Has kibble', at: at(9) }),
+      log({ pet_id: 'p2', label: 'Has kibble', at: at(10) }),
+      log({ pet_id: 'p3', at: at(9) }),
+    ]
+
+    expect(feedingProgress(pets, logs, now)).toEqual({ done: 2, total: 5 })
+  })
+
+  it('describes the progress in words', () => {
+    expect(progressText({ done: 2, total: 5 })).toBe(
+      '2 of 5 feedings done today',
+    )
+    expect(progressText({ done: 0, total: 5 })).toBe(
+      '0 of 5 feedings done today',
+    )
+    expect(progressText({ done: 5, total: 5 })).toBe(
+      'All feedings done for today',
+    )
+    expect(progressText({ done: 0, total: 0 })).toBeNull()
   })
 })
 

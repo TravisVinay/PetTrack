@@ -48,6 +48,7 @@ vi.mock('./features/household/householdApi.ts', () => ({
 
 vi.mock('./features/logs/logsApi.ts', () => ({
   listLogsSince: vi.fn(async () => []),
+  listLastLogs: vi.fn(async () => []),
   listMemberNames: vi.fn(async () => new Map()),
 }))
 vi.mock('./features/pets/petsApi.ts', () => ({

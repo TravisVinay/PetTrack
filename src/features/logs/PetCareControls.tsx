@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { formatClock, logLabel } from './careLogs.ts'
-import { cleanQuickLogs, feedingStatus, lastToday } from './careRoutine.ts'
-import type { CareLog, LoggablePet } from './logsApi.ts'
+import {
+  cleanQuickLogs,
+  feedingStatus,
+  lastDoneText,
+  lastToday,
+} from './careRoutine.ts'
+import type { CareLog, LastLog, LoggablePet } from './logsApi.ts'
 import { useQuickLog } from './quickLogContext.ts'
 
 export type CarePet = LoggablePet & {
@@ -15,6 +20,11 @@ type Props = {
   todaysLogs: CareLog[] | null
   /** Turns a user id into a display name. */
   nameOf: (userId: string | null) => string
+  /**
+   * When each kind of care was last done, on any day. Buttons not yet used
+   * today show it ("12 days ago"). Leave out or pass null while loading.
+   */
+  lastLogs?: LastLog[] | null
 }
 
 function CheckIcon({ done }: { done: boolean }) {
@@ -48,7 +58,12 @@ function CheckIcon({ done }: { done: boolean }) {
  * A pet's care for today: its feeding checklist (each item ticked off once a
  * day) and whichever of the Walked / Bath / Groomed buttons it has switched on.
  */
-export default function PetCareControls({ pet, todaysLogs, nameOf }: Props) {
+export default function PetCareControls({
+  pet,
+  todaysLogs,
+  nameOf,
+  lastLogs,
+}: Props) {
   const { logCare, removeLog } = useQuickLog()
   const [saving, setSaving] = useState<string | null>(null)
   const now = new Date()
@@ -139,10 +154,21 @@ export default function PetCareControls({ pet, todaysLogs, nameOf }: Props) {
                 }`}
               >
                 {logLabel(type)}
-                {last && (
+                {last ? (
                   <span className="block text-xs font-normal text-slate-600">
                     ✓ {formatClock(last.logged_at)}
                   </span>
+                ) : (
+                  lastLogs && (
+                    <span className="block text-xs font-normal text-slate-500">
+                      {lastDoneText(
+                        lastLogs.find(
+                          (l) => l.pet_id === pet.id && l.type === type,
+                        )?.logged_at ?? null,
+                        now,
+                      )}
+                    </span>
+                  )
                 )}
               </button>
             )

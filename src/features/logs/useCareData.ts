@@ -2,7 +2,7 @@ import { useLoad } from '../../lib/useLoad.ts'
 import { useAuth } from '../auth/authContext.ts'
 import { useHousehold } from '../household/householdContext.ts'
 import { startOfDay } from './careRoutine.ts'
-import { listLogsSince, listMemberNames } from './logsApi.ts'
+import { listLastLogs, listLogsSince, listMemberNames } from './logsApi.ts'
 import { useQuickLog } from './quickLogContext.ts'
 
 /** Every log in the household since midnight; reloads after each new log. */
@@ -14,6 +14,18 @@ export function useTodaysLogs() {
   return useLoad(
     `today:${household.id}:${since}`,
     () => listLogsSince(household.id, since),
+    version,
+  )
+}
+
+/** When each kind of care was last done per pet; reloads after each new log. */
+export function useLastLogs() {
+  const { household } = useHousehold()
+  const { version } = useQuickLog()
+
+  return useLoad(
+    `last:${household.id}`,
+    () => listLastLogs(household.id),
     version,
   )
 }

@@ -182,7 +182,21 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "last_care_logs": {
+                  Row: {
+                    "household_id": string,"logged_at": string,"logged_by": string | null,"pet_id": string,"type": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "care_logs_pet_id_household_id_fkey"
+      columns: ["pet_id","household_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["id","household_id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "create_household":

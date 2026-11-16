@@ -5,7 +5,11 @@ import LoadError from '../../components/LoadError.tsx'
 import { useLoad } from '../../lib/useLoad.ts'
 import PetCareControls from '../logs/PetCareControls.tsx'
 import RecentActivity from '../logs/RecentActivity.tsx'
-import { useMemberName, useTodaysLogs } from '../logs/useCareData.ts'
+import {
+  useLastLogs,
+  useMemberName,
+  useTodaysLogs,
+} from '../logs/useCareData.ts'
 import { parseDateOnly, petAge } from './petAge.ts'
 import { formatWeight, sexLabel, speciesLabel } from './petForm.ts'
 import PetPhoto from './PetPhoto.tsx'
@@ -32,6 +36,7 @@ function BackLink() {
 function PetDetails({ pet }: { pet: Pet }) {
   const navigate = useNavigate()
   const today = useTodaysLogs()
+  const last = useLastLogs()
   const nameOf = useMemberName()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -84,6 +89,7 @@ function PetDetails({ pet }: { pet: Pet }) {
           pet={pet}
           todaysLogs={today.status === 'ready' ? today.data : null}
           nameOf={nameOf}
+          lastLogs={last.status === 'ready' ? last.data : null}
         />
       </div>
 

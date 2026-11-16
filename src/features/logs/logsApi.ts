@@ -70,6 +70,23 @@ export async function listLogsSince(
   return data
 }
 
+/** When each kind of care was last done for a pet (any day, not just today). */
+export type LastLog = { pet_id: string; type: string; logged_at: string }
+
+export async function listLastLogs(householdId: string): Promise<LastLog[]> {
+  const { data, error } = await supabase
+    .from('last_care_logs')
+    .select('pet_id, type, logged_at')
+    .eq('household_id', householdId)
+  if (error) throw error
+  // Columns of a database view are typed as possibly empty; these never are.
+  return data.flatMap((row) =>
+    row.pet_id && row.type && row.logged_at
+      ? [{ pet_id: row.pet_id, type: row.type, logged_at: row.logged_at }]
+      : [],
+  )
+}
+
 /** Display names of everyone in the household, keyed by user id. */
 export async function listMemberNames(
   householdId: string,

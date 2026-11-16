@@ -67,6 +67,10 @@ logs, medications, appointments, weights and symptom checks.
 - `pets.quick_logs` lists which of the `walked`, `bath`, `groomed` buttons the pet shows.
   Defaults by species are in `src/features/logs/careRoutine.ts` (cats: no Walked or
   Groomed).
+- `last_care_logs` is a read-only view giving the most recent log of each type per pet
+  (`pet_id`, `household_id`, `type`, `logged_at`, `logged_by`). Today uses it for "last
+  bath 12 days ago". It runs with the caller's permissions, so the `care_logs` row-level
+  security applies to it.
 - `symptom_checks.result` is empty when the red-flag check alone decided the outcome, or
   when the AI call failed.
 - Who did something (`logged_by`, `given_by`, `created_by`) is a user id. Show the name by

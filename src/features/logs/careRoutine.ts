@@ -127,6 +127,49 @@ export function feedingStatus<T extends DayLog>(
   }))
 }
 
+/**
+ * How long ago something was last done, counted in calendar days:
+ * "Today", "Yesterday", "12 days ago". Returns "Not yet" if it never was.
+ */
+export function lastDoneText(loggedAt: string | null, now: Date): string {
+  if (!loggedAt) return 'Not yet'
+  const at = new Date(loggedAt)
+  if (Number.isNaN(at.getTime())) return 'Not yet'
+
+  const days = Math.round(
+    (startOfDay(now).getTime() - startOfDay(at).getTime()) / 86_400_000,
+  )
+  if (days <= 0) return 'Today'
+  if (days === 1) return 'Yesterday'
+  return `${days} days ago`
+}
+
+export type FeedingProgress = { done: number; total: number }
+
+/** How many feeding-checklist items are ticked off today, for some pets. */
+export function feedingProgress<T extends DayLog>(
+  pets: { id: string; feedings: string[] }[],
+  logs: T[],
+  now: Date,
+): FeedingProgress {
+  let done = 0
+  let total = 0
+  for (const pet of pets) {
+    for (const item of feedingStatus(pet.id, pet.feedings, logs, now)) {
+      total += 1
+      if (item.doneBy) done += 1
+    }
+  }
+  return { done, total }
+}
+
+/** One line for the top of Today, or null if no pet has a feeding schedule. */
+export function progressText({ done, total }: FeedingProgress): string | null {
+  if (total === 0) return null
+  if (done === total) return 'All feedings done for today'
+  return `${done} of ${total} feedings done today`
+}
+
 /** Today's most recent log of one type for a pet, or null. */
 export function lastToday<T extends DayLog>(
   petId: string,
