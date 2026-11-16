@@ -1,3 +1,4 @@
+import { errorMessage } from '../../lib/errorMessage.ts'
 import { useState } from 'react'
 import { useAuth } from '../auth/authContext.ts'
 
@@ -12,7 +13,7 @@ export default function AccountSection() {
     try {
       await signOut()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not sign out.')
+      setError(errorMessage(e, 'Could not sign out.'))
       setBusy(false)
     }
   }

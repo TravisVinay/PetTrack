@@ -14,5 +14,9 @@ The home screen answers "what's been done and what's left today?"
 - Placeholder slots for meds due and upcoming appointments (filled in week 3)
 - Daily expectations per pet (e.g. fed 2x/day) so unfinished items show as "not yet"
 
+Already done in task 007: the per-pet feeding checklist on Today shows who did each item and
+when, and what is not yet done (daily expectations = `pets.feedings`). Remaining here: last
+bath / last walk "N days ago", and the meds and appointments placeholders.
+
 ## Done when
 - Today view is correct after logging, and readable at a glance on a phone

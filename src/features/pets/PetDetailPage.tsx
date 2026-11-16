@@ -1,7 +1,11 @@
+import { errorMessage } from '../../lib/errorMessage.ts'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import LoadError from '../../components/LoadError.tsx'
 import { useLoad } from '../../lib/useLoad.ts'
+import PetCareControls from '../logs/PetCareControls.tsx'
+import RecentActivity from '../logs/RecentActivity.tsx'
+import { useMemberName, useTodaysLogs } from '../logs/useCareData.ts'
 import { parseDateOnly, petAge } from './petAge.ts'
 import { formatWeight, sexLabel, speciesLabel } from './petForm.ts'
 import PetPhoto from './PetPhoto.tsx'
@@ -27,6 +31,8 @@ function BackLink() {
 
 function PetDetails({ pet }: { pet: Pet }) {
   const navigate = useNavigate()
+  const today = useTodaysLogs()
+  const nameOf = useMemberName()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -49,7 +55,7 @@ function PetDetails({ pet }: { pet: Pet }) {
       await deletePet(pet)
       navigate('/pets', { replace: true })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not remove this pet.')
+      setError(errorMessage(e, 'Could not remove this pet.'))
       setBusy(false)
     }
   }
@@ -72,7 +78,21 @@ function PetDetails({ pet }: { pet: Pet }) {
         </div>
       </div>
 
-      <dl className="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-200">
+      <div className="mt-5">
+        <h2 className="mb-2 text-sm font-semibold text-slate-700">Today</h2>
+        <PetCareControls
+          pet={pet}
+          todaysLogs={today.status === 'ready' ? today.data : null}
+          nameOf={nameOf}
+        />
+      </div>
+
+      <div className="mt-5">
+        <RecentActivity petId={pet.id} nameOf={nameOf} />
+      </div>
+
+      <h2 className="mt-5 text-sm font-semibold text-slate-700">About</h2>
+      <dl className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
         {rows
           .filter(([, value]) => value)
           .map(([label, value]) => (

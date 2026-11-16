@@ -32,6 +32,10 @@ async function withPhotoUrls(rows: Tables<'pets'>[]): Promise<Pet[]> {
   const urls = await signedUrls(paths)
   return rows.map((row) => ({
     ...row,
+    // Rows from a database that hasn't had the care-routine migration applied
+    // yet lack these columns; fall back to the column defaults.
+    feedings: row.feedings ?? [],
+    quick_logs: row.quick_logs ?? ['walked', 'bath', 'groomed'],
     photoUrl: row.photo_path ? (urls.get(row.photo_path) ?? null) : null,
   }))
 }

@@ -1,3 +1,4 @@
+import { errorMessage } from '../../lib/errorMessage.ts'
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
 import LoadingScreen from '../../components/LoadingScreen.tsx'
@@ -31,7 +32,7 @@ export default function SignInPage() {
     try {
       setNotice(await action())
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.')
+      setError(errorMessage(e, 'Something went wrong.'))
     } finally {
       setBusy(false)
     }

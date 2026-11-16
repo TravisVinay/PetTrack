@@ -27,14 +27,14 @@ isOneToOne: false
                   ]
                 },"care_logs": {
                   Row: {
-                    "household_id": string,"id": string,"logged_at": string,"logged_by": string | null,"note": string | null,"pet_id": string,"type": string
+                    "household_id": string,"id": string,"label": string | null,"logged_at": string,"logged_by": string | null,"note": string | null,"pet_id": string,"type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "household_id": string,"id"?: string,"logged_at"?: string,"logged_by"?: string | null,"note"?: string | null,"pet_id": string,"type": string
+                    "household_id": string,"id"?: string,"label"?: string | null,"logged_at"?: string,"logged_by"?: string | null,"note"?: string | null,"pet_id": string,"type": string
                   }
                   Update: {
-                    "household_id"?: string,"id"?: string,"logged_at"?: string,"logged_by"?: string | null,"note"?: string | null,"pet_id"?: string,"type"?: string
+                    "household_id"?: string,"id"?: string,"label"?: string | null,"logged_at"?: string,"logged_by"?: string | null,"note"?: string | null,"pet_id"?: string,"type"?: string
                   }
                   Relationships: [
                     {
@@ -121,14 +121,14 @@ isOneToOne: false
                   ]
                 },"pets": {
                   Row: {
-                    "birthday": string | null,"breed": string | null,"created_at": string,"household_id": string,"id": string,"name": string,"neutered": boolean | null,"notes": string | null,"photo_path": string | null,"sex": string,"species": string,"weight_kg": number | null
+                    "birthday": string | null,"breed": string | null,"created_at": string,"feedings": (string)[],"household_id": string,"id": string,"name": string,"neutered": boolean | null,"notes": string | null,"photo_path": string | null,"quick_logs": (string)[],"sex": string,"species": string,"weight_kg": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "birthday"?: string | null,"breed"?: string | null,"created_at"?: string,"household_id": string,"id"?: string,"name": string,"neutered"?: boolean | null,"notes"?: string | null,"photo_path"?: string | null,"sex"?: string,"species": string,"weight_kg"?: number | null
+                    "birthday"?: string | null,"breed"?: string | null,"created_at"?: string,"feedings"?: (string)[],"household_id": string,"id"?: string,"name": string,"neutered"?: boolean | null,"notes"?: string | null,"photo_path"?: string | null,"quick_logs"?: (string)[],"sex"?: string,"species": string,"weight_kg"?: number | null
                   }
                   Update: {
-                    "birthday"?: string | null,"breed"?: string | null,"created_at"?: string,"household_id"?: string,"id"?: string,"name"?: string,"neutered"?: boolean | null,"notes"?: string | null,"photo_path"?: string | null,"sex"?: string,"species"?: string,"weight_kg"?: number | null
+                    "birthday"?: string | null,"breed"?: string | null,"created_at"?: string,"feedings"?: (string)[],"household_id"?: string,"id"?: string,"name"?: string,"neutered"?: boolean | null,"notes"?: string | null,"photo_path"?: string | null,"quick_logs"?: (string)[],"sex"?: string,"species"?: string,"weight_kg"?: number | null
                   }
                   Relationships: [
                     {

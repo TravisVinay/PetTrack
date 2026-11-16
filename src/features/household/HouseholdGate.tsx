@@ -1,3 +1,4 @@
+import { errorMessage } from '../../lib/errorMessage.ts'
 import { useEffect, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router'
 import LoadingScreen from '../../components/LoadingScreen.tsx'
@@ -34,8 +35,7 @@ export default function HouseholdGate() {
       },
       (e: unknown) => {
         if (!active) return
-        const error =
-          e instanceof Error ? e.message : 'Could not load your household.'
+        const error = errorMessage(e, 'Could not load your household.')
         setLoaded({ key, current: null, error })
       },
     )

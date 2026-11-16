@@ -81,6 +81,8 @@ describe('toPetFields', () => {
       birthday: null,
       weight_kg: null,
       notes: null,
+      feedings: [],
+      quick_logs: [],
     })
   })
 
@@ -95,6 +97,8 @@ describe('toPetFields', () => {
         birthday: '2022-04-01',
         weightLb: '9,5',
         notes: 'Shy',
+        feedings: ' Breakfast \n\nDinner\ndinner',
+        quickLogs: ['groomed', 'bath'],
       }),
     ).toEqual({
       name: 'Mia',
@@ -105,6 +109,8 @@ describe('toPetFields', () => {
       birthday: '2022-04-01',
       weight_kg: 4.31,
       notes: 'Shy',
+      feedings: ['Breakfast', 'Dinner'],
+      quick_logs: ['bath', 'groomed'],
     })
   })
 

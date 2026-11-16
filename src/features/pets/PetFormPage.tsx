@@ -1,8 +1,11 @@
+import { errorMessage } from '../../lib/errorMessage.ts'
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import LoadError from '../../components/LoadError.tsx'
 import { useLoad } from '../../lib/useLoad.ts'
 import { useHousehold } from '../household/householdContext.ts'
+import { logLabel } from '../logs/careLogs.ts'
+import { OPTIONAL_LOG_TYPES, defaultRoutine } from '../logs/careRoutine.ts'
 import { toDateOnly } from './petAge.ts'
 import {
   PET_NAME_MAX,
@@ -54,6 +57,7 @@ function PetForm({ pet }: { pet: Pet | null }) {
   const [photoError, setPhotoError] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [routineEdited, setRoutineEdited] = useState(false)
 
   // Free the preview image when it is replaced or the form closes.
   useEffect(() => {
@@ -64,6 +68,31 @@ function PetForm({ pet }: { pet: Pet | null }) {
 
   function set<K extends keyof PetFormValues>(key: K, value: PetFormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }))
+  }
+
+  // For a new pet, choosing the species fills in a typical daily routine,
+  // until the user changes the routine themselves.
+  function handleSpecies(species: string) {
+    setValues((current) => {
+      if (pet || routineEdited) return { ...current, species }
+      const routine = defaultRoutine(species)
+      return {
+        ...current,
+        species,
+        feedings: routine.feedings.join('\n'),
+        quickLogs: routine.quickLogs,
+      }
+    })
+  }
+
+  function toggleQuickLog(type: string, on: boolean) {
+    setRoutineEdited(true)
+    setValues((current) => ({
+      ...current,
+      quickLogs: on
+        ? [...current.quickLogs, type]
+        : current.quickLogs.filter((t) => t !== type),
+    }))
   }
 
   function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -114,7 +143,7 @@ function PetForm({ pet }: { pet: Pet | null }) {
         navigate(`/pets/${id}`, { replace: true })
       }
     } catch (e) {
-      setSubmitError(e instanceof Error ? e.message : 'Could not save.')
+      setSubmitError(errorMessage(e, 'Could not save.'))
       setBusy(false)
     }
   }
@@ -179,7 +208,7 @@ function PetForm({ pet }: { pet: Pet | null }) {
           Species
           <select
             value={values.species}
-            onChange={(e) => set('species', e.target.value)}
+            onChange={(e) => handleSpecies(e.target.value)}
             aria-invalid={errors.species ? true : undefined}
             aria-describedby={errors.species ? 'pet-species-error' : undefined}
             className={inputClass}
@@ -281,6 +310,57 @@ function PetForm({ pet }: { pet: Pet | null }) {
           className={inputClass}
         />
       </label>
+
+      <fieldset className="rounded-xl border border-slate-200 p-3">
+        <legend className="px-1 text-sm font-semibold text-slate-700">
+          Daily care
+        </legend>
+
+        <div>
+          <label className={labelClass}>
+            Feeding schedule
+            <textarea
+              rows={4}
+              value={values.feedings}
+              onChange={(e) => {
+                setRoutineEdited(true)
+                set('feedings', e.target.value)
+              }}
+              placeholder={'Breakfast\nDinner\nHas kibble'}
+              aria-invalid={errors.feedings ? true : undefined}
+              aria-describedby={
+                errors.feedings
+                  ? 'pet-feedings-hint pet-feedings-error'
+                  : 'pet-feedings-hint'
+              }
+              className={inputClass}
+            />
+          </label>
+          <p id="pet-feedings-hint" className="mt-1 text-xs text-slate-500">
+            One per line. Each becomes something to check off every day. Leave
+            it empty for a single "Fed" button.
+          </p>
+          <FieldError id="pet-feedings-error" message={errors.feedings} />
+        </div>
+
+        <div className="mt-3">
+          <p className="text-sm font-medium text-slate-700">Other buttons</p>
+          {OPTIONAL_LOG_TYPES.map((type) => (
+            <label
+              key={type}
+              className="flex min-h-11 items-center gap-3 text-sm text-slate-700"
+            >
+              <input
+                type="checkbox"
+                checked={values.quickLogs.includes(type)}
+                onChange={(e) => toggleQuickLog(type, e.target.checked)}
+                className="h-5 w-5 accent-teal-700"
+              />
+              {logLabel(type)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       {submitError && (
         <p

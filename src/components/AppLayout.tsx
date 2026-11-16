@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import QuickLogProvider from '../features/logs/QuickLogProvider.tsx'
 import BottomNav from './BottomNav.tsx'
 
 export default function AppLayout() {
@@ -8,10 +9,12 @@ export default function AppLayout() {
         <img src="/favicon.svg" alt="" className="h-7 w-7" />
         <span className="text-lg font-semibold">PetTrack</span>
       </header>
-      <main className="flex-1 overflow-y-auto px-4 py-4">
-        <Outlet />
-      </main>
-      <BottomNav />
+      {/* The Undo bar appears between the page and the bottom nav. */}
+      <QuickLogProvider after={<BottomNav />}>
+        <main className="flex-1 overflow-y-auto px-4 py-4">
+          <Outlet />
+        </main>
+      </QuickLogProvider>
     </div>
   )
 }

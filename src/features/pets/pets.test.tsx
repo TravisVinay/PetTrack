@@ -1,8 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { AuthContext, type AuthState } from '../auth/authContext.ts'
 import { HouseholdContext } from '../household/householdContext.ts'
+import QuickLogProvider from '../logs/QuickLogProvider.tsx'
 import type { CurrentHousehold } from '../household/householdApi.ts'
 import PetDetailPage from './PetDetailPage.tsx'
 import PetFormPage from './PetFormPage.tsx'
@@ -18,6 +20,18 @@ const api = vi.hoisted(() => ({
 }))
 
 vi.mock('./petsApi.ts', () => api)
+vi.mock('../logs/logsApi.ts', () => ({
+  listRecentLogs: vi.fn(async () => []),
+  listLogsSince: vi.fn(async () => []),
+  listMemberNames: vi.fn(async () => new Map()),
+}))
+
+const auth = {
+  loading: false,
+  session: null,
+  user: { id: 'u1', email: 'alice@example.com' },
+  signOut: vi.fn(),
+} as unknown as AuthState
 
 const current = {
   household: { id: 'h1', name: 'The Riveras' },
@@ -37,6 +51,8 @@ const rex: Pet = {
   weight_kg: 12.5,
   photo_path: null,
   notes: 'Allergic to chicken',
+  feedings: ['Breakfast', 'Dinner'],
+  quick_logs: ['walked', 'bath', 'groomed'],
   created_at: '2026-01-01T00:00:00Z',
   photoUrl: null,
 }
@@ -58,16 +74,20 @@ const mia: Pet = {
 
 function renderAt(path: string) {
   return render(
-    <HouseholdContext.Provider value={current}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="pets" element={<PetsPage />} />
-          <Route path="pets/new" element={<PetFormPage />} />
-          <Route path="pets/:petId" element={<PetDetailPage />} />
-          <Route path="pets/:petId/edit" element={<PetFormPage />} />
-        </Routes>
-      </MemoryRouter>
-    </HouseholdContext.Provider>,
+    <AuthContext.Provider value={auth}>
+      <HouseholdContext.Provider value={current}>
+        <MemoryRouter initialEntries={[path]}>
+          <QuickLogProvider>
+            <Routes>
+              <Route path="pets" element={<PetsPage />} />
+              <Route path="pets/new" element={<PetFormPage />} />
+              <Route path="pets/:petId" element={<PetDetailPage />} />
+              <Route path="pets/:petId/edit" element={<PetFormPage />} />
+            </Routes>
+          </QuickLogProvider>
+        </MemoryRouter>
+      </HouseholdContext.Provider>
+    </AuthContext.Provider>,
   )
 }
 
@@ -144,6 +164,8 @@ describe('adding a pet', () => {
         birthday: null,
         weight_kg: 5.67,
         notes: null,
+        feedings: ['Breakfast', 'Dinner'],
+        quick_logs: ['walked', 'bath', 'groomed'],
       },
       null,
     )
@@ -162,6 +184,94 @@ describe('adding a pet', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Upload failed')
     expect(screen.getByLabelText('Name')).toHaveValue('Rex')
+  })
+})
+
+describe('daily care settings', () => {
+  it('suggests a routine for the species: cats get no Walked or Groomed', async () => {
+    api.createPet.mockResolvedValue('p2')
+    renderAt('/pets/new')
+
+    await userEvent.type(screen.getByLabelText('Name'), 'Mia')
+    await userEvent.selectOptions(screen.getByLabelText('Species'), 'cat')
+
+    expect(screen.getByLabelText('Feeding schedule')).toHaveValue(
+      'Breakfast\nDinner',
+    )
+    expect(screen.getByLabelText('Walked')).not.toBeChecked()
+    expect(screen.getByLabelText('Groomed')).not.toBeChecked()
+    expect(screen.getByLabelText('Bath')).toBeChecked()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add pet' }))
+
+    expect(api.createPet).toHaveBeenCalledWith(
+      'h1',
+      expect.objectContaining({
+        feedings: ['Breakfast', 'Dinner'],
+        quick_logs: ['bath'],
+      }),
+      null,
+    )
+  })
+
+  it("keeps the user's own routine when the species changes afterwards", async () => {
+    api.createPet.mockResolvedValue('p1')
+    renderAt('/pets/new')
+
+    await userEvent.type(screen.getByLabelText('Name'), 'Rex')
+    await userEvent.selectOptions(screen.getByLabelText('Species'), 'dog')
+    const schedule = screen.getByLabelText('Feeding schedule')
+    await userEvent.clear(schedule)
+    await userEvent.type(schedule, 'Breakfast{enter}Has kibble')
+    await userEvent.click(screen.getByLabelText('Groomed'))
+    await userEvent.selectOptions(screen.getByLabelText('Species'), 'cat')
+    await userEvent.click(screen.getByRole('button', { name: 'Add pet' }))
+
+    expect(api.createPet).toHaveBeenCalledWith(
+      'h1',
+      expect.objectContaining({
+        species: 'cat',
+        feedings: ['Breakfast', 'Has kibble'],
+        quick_logs: ['walked', 'bath'],
+      }),
+      null,
+    )
+  })
+
+  it('edits the routine of an existing pet', async () => {
+    api.updatePet.mockResolvedValue(undefined)
+    renderAt('/pets/p1/edit')
+
+    const schedule = await screen.findByLabelText('Feeding schedule')
+    expect(schedule).toHaveValue('Breakfast\nDinner')
+    await userEvent.type(schedule, '{enter}Has kibble')
+    await userEvent.click(screen.getByLabelText('Walked'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(api.updatePet).toHaveBeenCalledWith(
+      rex,
+      expect.objectContaining({
+        feedings: ['Breakfast', 'Dinner', 'Has kibble'],
+        quick_logs: ['bath', 'groomed'],
+      }),
+      { kind: 'keep' },
+    )
+  })
+
+  it('rejects a schedule with too many items', async () => {
+    renderAt('/pets/p1/edit')
+
+    const schedule = await screen.findByLabelText('Feeding schedule')
+    await userEvent.clear(schedule)
+    fireEvent.change(schedule, {
+      target: {
+        value: Array.from({ length: 9 }, (_, i) => `Meal ${i}`).join('\n'),
+      },
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(screen.getByText(/8 items or fewer/)).toBeInTheDocument()
+    expect(api.updatePet).not.toHaveBeenCalled()
   })
 })
 

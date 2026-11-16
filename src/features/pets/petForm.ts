@@ -1,3 +1,8 @@
+import {
+  cleanQuickLogs,
+  feedingsError,
+  parseFeedings,
+} from '../logs/careRoutine.ts'
 import { parseDateOnly } from './petAge.ts'
 
 export const SPECIES = [
@@ -58,6 +63,10 @@ export type PetFormValues = {
   birthday: string
   weightLb: string
   notes: string
+  /** The feeding checklist as typed: one item per line. */
+  feedings: string
+  /** Which of Walked / Bath / Groomed are switched on. */
+  quickLogs: string[]
 }
 
 /** What gets saved: the editable columns of the pets table. */
@@ -70,6 +79,8 @@ export type PetFields = {
   birthday: string | null
   weight_kg: number | null
   notes: string | null
+  feedings: string[]
+  quick_logs: string[]
 }
 
 export type PetFormErrors = Partial<Record<keyof PetFormValues, string>>
@@ -83,6 +94,8 @@ export const emptyPetForm: PetFormValues = {
   birthday: '',
   weightLb: '',
   notes: '',
+  feedings: '',
+  quickLogs: [],
 }
 
 export function petToFormValues(pet: PetFields): PetFormValues {
@@ -95,6 +108,8 @@ export function petToFormValues(pet: PetFields): PetFormValues {
     birthday: pet.birthday ?? '',
     weightLb: pet.weight_kg === null ? '' : String(kgToLb(pet.weight_kg)),
     notes: pet.notes ?? '',
+    feedings: pet.feedings.join('\n'),
+    quickLogs: cleanQuickLogs(pet.quick_logs),
   }
 }
 
@@ -140,6 +155,9 @@ export function validatePetForm(
     }
   }
 
+  const feedingProblem = feedingsError(parseFeedings(values.feedings))
+  if (feedingProblem) errors.feedings = feedingProblem
+
   return errors
 }
 
@@ -157,5 +175,7 @@ export function toPetFields(values: PetFormValues): PetFields {
       ? lbToKg(parseWeight(values.weightLb))
       : null,
     notes: values.notes.trim() || null,
+    feedings: parseFeedings(values.feedings),
+    quick_logs: cleanQuickLogs(values.quickLogs),
   }
 }

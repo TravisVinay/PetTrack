@@ -34,8 +34,19 @@ select lives_ok(
   'a member can add a pet to their household'
 );
 select lives_ok(
-  $$ insert into public.care_logs (pet_id, type)
-     values ('0000000a-0000-0000-0000-000000000001', 'fed') $$,
+  $$ update public.pets set feedings = '{Breakfast,Dinner}', quick_logs = '{walked}'
+     where id = '0000000a-0000-0000-0000-000000000001' $$,
+  'a member can set a pet''s care routine'
+);
+select throws_ok(
+  $$ update public.pets set quick_logs = '{flying}'
+     where id = '0000000a-0000-0000-0000-000000000001' $$,
+  '23514', null,
+  'only known quick-log buttons are accepted'
+);
+select lives_ok(
+  $$ insert into public.care_logs (pet_id, type, label)
+     values ('0000000a-0000-0000-0000-000000000001', 'fed', 'Breakfast') $$,
   'a member can log care for their pet'
 );
 select results_eq(

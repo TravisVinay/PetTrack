@@ -1,3 +1,4 @@
+import { errorMessage } from '../../lib/errorMessage.ts'
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/authContext.ts'
 import { createHousehold, type CurrentHousehold } from './householdApi.ts'
@@ -35,9 +36,7 @@ export default function CreateHouseholdPage({ onCreated }: Props) {
     try {
       onCreated(await createHousehold(householdName, displayName))
     } catch (e) {
-      setSubmitError(
-        e instanceof Error ? e.message : 'Could not create the household.',
-      )
+      setSubmitError(errorMessage(e, 'Could not create the household.'))
       setBusy(false)
     }
   }

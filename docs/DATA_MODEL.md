@@ -29,8 +29,8 @@ households ──< household_members >── auth.users
 |---|---|---|
 | `households` | A home that shares pets | `name`, `created_by`, `vet_clinic_name`, `vet_clinic_phone`, `vet_clinic_address` |
 | `household_members` | A user's membership in a household | `household_id`, `user_id`, `role` (`owner` or `member`), `display_name` |
-| `pets` | A pet | `name`, `species`, `breed`, `sex`, `neutered`, `birthday`, `weight_kg`, `photo_path`, `notes` |
-| `care_logs` | One "Fed / Walked / Bath / Groomed" tap | `pet_id`, `type`, `logged_by`, `logged_at`, `note` |
+| `pets` | A pet | `name`, `species`, `breed`, `sex`, `neutered`, `birthday`, `weight_kg`, `photo_path`, `notes`, `feedings`, `quick_logs` |
+| `care_logs` | One checked-off feeding or "Walked / Bath / Groomed" tap | `pet_id`, `type`, `label`, `logged_by`, `logged_at`, `note` |
 | `medications` | A medication schedule | `pet_id`, `name`, `dose`, `frequency`, `interval_days`, `times_of_day`, `start_date`, `end_date`, `active` |
 | `medication_doses` | One dose that was given | `medication_id`, `given_by`, `given_at`, `note` |
 | `appointments` | A vet visit | `pet_id`, `starts_at`, `clinic`, `reason`, `notes` |
@@ -59,6 +59,14 @@ logs, medications, appointments, weights and symptom checks.
   Files are stored as `<household_id>/<pet_id>/<file>.jpg`, and storage policies allow only
   members of that household to read or write them. The app shows photos through signed
   links that expire after an hour.
+- `pets.feedings` is the pet's daily feeding checklist, a list of names the household
+  chooses (e.g. `Breakfast`, `Dinner`, `Has kibble`; at most 8). Checking an item off
+  creates a `care_logs` row with `type = 'fed'` and `label` set to the item's name. An item
+  counts as done today if such a log exists since local midnight, so the list resets each
+  day. An empty list means the pet gets a single plain "Fed" button (`label` is null).
+- `pets.quick_logs` lists which of the `walked`, `bath`, `groomed` buttons the pet shows.
+  Defaults by species are in `src/features/logs/careRoutine.ts` (cats: no Walked or
+  Groomed).
 - `symptom_checks.result` is empty when the red-flag check alone decided the outcome, or
   when the AI call failed.
 - Who did something (`logged_by`, `given_by`, `created_by`) is a user id. Show the name by
