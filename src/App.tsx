@@ -5,6 +5,8 @@ import RequireAuth from './features/auth/RequireAuth.tsx'
 import SignInPage from './features/auth/SignInPage.tsx'
 import HouseholdGate from './features/household/HouseholdGate.tsx'
 import HealthPage from './features/health/HealthPage.tsx'
+import PetDetailPage from './features/pets/PetDetailPage.tsx'
+import PetFormPage from './features/pets/PetFormPage.tsx'
 import PetsPage from './features/pets/PetsPage.tsx'
 import SettingsPage from './features/settings/SettingsPage.tsx'
 import TodayPage from './features/today/TodayPage.tsx'
@@ -19,6 +21,9 @@ export default function App() {
             <Route element={<AppLayout />}>
               <Route index element={<TodayPage />} />
               <Route path="pets" element={<PetsPage />} />
+              <Route path="pets/new" element={<PetFormPage />} />
+              <Route path="pets/:petId" element={<PetDetailPage />} />
+              <Route path="pets/:petId/edit" element={<PetFormPage />} />
               <Route path="health" element={<HealthPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />

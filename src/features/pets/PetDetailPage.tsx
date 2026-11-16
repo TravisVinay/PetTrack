@@ -1,0 +1,172 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import LoadError from '../../components/LoadError.tsx'
+import { useLoad } from '../../lib/useLoad.ts'
+import { parseDateOnly, petAge } from './petAge.ts'
+import { formatWeight, sexLabel, speciesLabel } from './petForm.ts'
+import PetPhoto from './PetPhoto.tsx'
+import { deletePet, getPet, type Pet } from './petsApi.ts'
+
+function formatBirthday(birthday: string): string {
+  const date = parseDateOnly(birthday)
+  if (!date) return birthday
+  return date.toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
+}
+
+function BackLink() {
+  return (
+    <Link to="/pets" className="text-sm font-medium text-teal-700">
+      ← All pets
+    </Link>
+  )
+}
+
+function PetDetails({ pet }: { pet: Pet }) {
+  const navigate = useNavigate()
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const age = petAge(pet.birthday, new Date())
+  const sex = sexLabel(pet.sex, pet.neutered)
+  const rows: [string, string | null][] = [
+    ['Species', speciesLabel(pet.species)],
+    ['Breed', pet.breed],
+    ['Sex', sex],
+    ['Birthday', pet.birthday ? formatBirthday(pet.birthday) : null],
+    ['Age', age],
+    ['Weight', pet.weight_kg === null ? null : formatWeight(pet.weight_kg)],
+  ]
+
+  async function handleRemove() {
+    setBusy(true)
+    setError(null)
+    try {
+      await deletePet(pet)
+      navigate('/pets', { replace: true })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not remove this pet.')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <div className="mt-3 flex items-center gap-4">
+        <PetPhoto
+          url={pet.photoUrl}
+          name={pet.name}
+          className="h-28 w-28 shrink-0 rounded-2xl"
+        />
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold break-words">{pet.name}</h1>
+          <p className="text-slate-600">
+            {[pet.breed ?? speciesLabel(pet.species), age]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        </div>
+      </div>
+
+      <dl className="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-200">
+        {rows
+          .filter(([, value]) => value)
+          .map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4 px-3 py-2.5">
+              <dt className="text-slate-600">{label}</dt>
+              <dd className="text-right font-medium">{value}</dd>
+            </div>
+          ))}
+      </dl>
+
+      {pet.notes && (
+        <div className="mt-4">
+          <h2 className="text-sm font-semibold text-slate-700">Notes</h2>
+          <p className="mt-1 whitespace-pre-wrap text-slate-800">{pet.notes}</p>
+        </div>
+      )}
+
+      <Link
+        to={`/pets/${pet.id}/edit`}
+        className="mt-6 flex min-h-12 items-center justify-center rounded-lg bg-teal-700 px-4 font-semibold text-white"
+      >
+        Edit
+      </Link>
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800"
+        >
+          {error}
+        </p>
+      )}
+
+      {confirming ? (
+        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3">
+          <p className="text-sm text-red-900">
+            Remove {pet.name}? This also deletes their logs, medications and
+            appointments for everyone in the household. It can't be undone.
+          </p>
+          <div className="mt-3 flex gap-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setConfirming(false)}
+              className="min-h-11 flex-1 rounded-lg border border-slate-300 bg-white px-4 font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleRemove}
+              className="min-h-11 flex-1 rounded-lg bg-red-700 px-4 font-semibold text-white disabled:opacity-60"
+            >
+              Yes, remove
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className="mt-3 min-h-12 w-full rounded-lg border border-red-300 px-4 font-medium text-red-700"
+        >
+          Remove pet
+        </button>
+      )}
+    </>
+  )
+}
+
+export default function PetDetailPage() {
+  const { petId = '' } = useParams()
+  const pet = useLoad(`pet:${petId}`, () => getPet(petId))
+
+  return (
+    <section>
+      <BackLink />
+      {pet.status === 'loading' && (
+        <p role="status" className="mt-3 text-slate-500">
+          Loading…
+        </p>
+      )}
+      {pet.status === 'error' && (
+        <div className="mt-3">
+          <LoadError message={pet.error} onRetry={pet.reload} />
+        </div>
+      )}
+      {pet.status === 'ready' && !pet.data && (
+        <p className="mt-3 text-slate-600">
+          This pet doesn't exist or has been removed.
+        </p>
+      )}
+      {pet.status === 'ready' && pet.data && <PetDetails pet={pet.data} />}
+    </section>
+  )
+}

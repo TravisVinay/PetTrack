@@ -53,9 +53,12 @@ logs, medications, appointments, weights and symptom checks.
 ### Notes on specific columns
 
 - `pets.weight_kg` is the current weight shown on the profile; `weights` holds the history
-  for the chart.
-- `pets.photo_path` is a path inside Supabase Storage, not a full URL (task 006 sets up the
-  bucket).
+  for the chart. Weights are stored in kilograms; the app shows and accepts pounds and
+  converts (`lbToKg` / `kgToLb` in `src/features/pets/petForm.ts`).
+- `pets.photo_path` is a path inside the private `pet-photos` Storage bucket, not a URL.
+  Files are stored as `<household_id>/<pet_id>/<file>.jpg`, and storage policies allow only
+  members of that household to read or write them. The app shows photos through signed
+  links that expire after an hour.
 - `symptom_checks.result` is empty when the red-flag check alone decided the outcome, or
   when the AI call failed.
 - Who did something (`logged_by`, `given_by`, `created_by`) is a user id. Show the name by
@@ -113,5 +116,4 @@ Applying migrations to the hosted project is `npx supabase db push --remote`, af
 ## Not in the schema yet
 
 - Invites (task 014) will add an invites table and a "join household" function.
-- The pet photo storage bucket and its policies come with task 006.
 - Realtime is switched on per table in task 009.

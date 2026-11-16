@@ -46,6 +46,10 @@ vi.mock('./features/household/householdApi.ts', () => ({
   createHousehold: fake.createHousehold,
 }))
 
+vi.mock('./features/pets/petsApi.ts', () => ({
+  listPets: vi.fn(async () => []),
+}))
+
 const alice: FakeSession = { user: { id: 'u1', email: 'alice@example.com' } }
 
 const riveras = {
