@@ -13,7 +13,10 @@ export type QuickLogState = {
   ) => Promise<void>
   /** Deletes a log (un-ticking a checklist item) and shows `message`. */
   removeLog: (log: CareLog, message: string) => Promise<void>
-  /** Goes up whenever logs change, so lists know to reload. */
+  /**
+   * Goes up whenever logs change (here or, via live sync, on another member's
+   * device), so lists know to reload.
+   */
   version: number
 }
 

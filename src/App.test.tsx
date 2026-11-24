@@ -46,6 +46,9 @@ vi.mock('./features/household/householdApi.ts', () => ({
   createHousehold: fake.createHousehold,
 }))
 
+vi.mock('./features/household/useHouseholdChanges.ts', () => ({
+  useHouseholdChanges: () => {},
+}))
 vi.mock('./features/logs/logsApi.ts', () => ({
   listLogsSince: vi.fn(async () => []),
   listLastLogs: vi.fn(async () => []),

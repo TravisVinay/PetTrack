@@ -20,6 +20,9 @@ const api = vi.hoisted(() => ({
 }))
 
 vi.mock('./petsApi.ts', () => api)
+vi.mock('../household/useHouseholdChanges.ts', () => ({
+  useHouseholdChanges: () => {},
+}))
 vi.mock('../logs/logsApi.ts', () => ({
   listRecentLogs: vi.fn(async () => []),
   listLogsSince: vi.fn(async () => []),

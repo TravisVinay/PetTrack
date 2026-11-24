@@ -25,6 +25,14 @@ const api = vi.hoisted(() => ({
 
 vi.mock('./logsApi.ts', () => api)
 
+/** Stands in for the live channel: `live.notify()` = another member changed something. */
+const live = vi.hoisted(() => ({ notify: () => {} }))
+vi.mock('../household/useHouseholdChanges.ts', () => ({
+  useHouseholdChanges: (_householdId: string, onChange: () => void) => {
+    live.notify = onChange
+  },
+}))
+
 const rex: CarePet = {
   id: 'p1',
   household_id: 'h1',
@@ -328,5 +336,35 @@ describe('recent activity', () => {
     expect(within(walk).getByText('Walked')).toBeInTheDocument()
     expect(screen.getByText('Around the block')).toBeInTheDocument()
     expect(screen.getByText('by Someone')).toBeInTheDocument()
+  })
+})
+
+describe('live sync', () => {
+  it("shows a housemate's log and its undo without refreshing", async () => {
+    renderCare()
+    expect(
+      await screen.findByRole('button', { name: 'Dinner' }),
+    ).toHaveAttribute('aria-pressed', 'false')
+
+    // Bob checks off Dinner on his phone.
+    db.logs = [makeLog({ label: 'Dinner', logged_by: 'u2' })]
+    act(() => live.notify())
+
+    expect(
+      await screen.findByRole('button', { name: /Dinner.*Bob/ }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    // Listed once in recent activity, not duplicated.
+    const activity = await screen.findByText('by Bob')
+    expect(activity.closest('ul')!.querySelectorAll('li')).toHaveLength(1)
+
+    // Bob undoes it.
+    db.logs = []
+    act(() => live.notify())
+    expect(
+      await screen.findByRole('button', { name: 'Dinner' }),
+    ).toHaveAttribute('aria-pressed', 'false')
+    await vi.waitFor(() =>
+      expect(screen.queryByText('by Bob')).not.toBeInTheDocument(),
+    )
   })
 })

@@ -7,6 +7,8 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react'
+import { useHousehold } from '../household/householdContext.ts'
+import { useHouseholdChanges } from '../household/useHouseholdChanges.ts'
 import { NOTE_MAX, UNDO_MS, logConfirmation } from './careLogs.ts'
 import {
   createLog,
@@ -42,6 +44,10 @@ export default function QuickLogProvider({ children, after }: Props) {
   const [version, setVersion] = useState(0)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const { household } = useHousehold()
+
+  // Changes made by other members (or on another device) reload lists too.
+  useHouseholdChanges(household.id, () => setVersion((n) => n + 1))
 
   // The bar goes away by itself, unless the user is writing a note.
   const timed = toast !== null && !(toast.kind === 'logged' && toast.noteOpen)
