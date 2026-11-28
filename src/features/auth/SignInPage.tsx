@@ -1,8 +1,9 @@
 import { errorMessage } from '../../lib/errorMessage.ts'
 import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 import LoadingScreen from '../../components/LoadingScreen.tsx'
 import { supabase } from '../../lib/supabase.ts'
+import { safeNextPath } from '../household/invites.ts'
 import { useAuth } from './authContext.ts'
 
 type Mode = 'sign-in' | 'sign-up'
@@ -13,6 +14,10 @@ const inputClass =
 
 export default function SignInPage() {
   const { loading, session } = useAuth()
+  const location = useLocation()
+  // Where to go after signing in, e.g. back to an invite link.
+  const next = safeNextPath((location.state as { next?: unknown } | null)?.next)
+  const redirectTo = window.location.origin + next
   const [mode, setMode] = useState<Mode>('sign-in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -21,7 +26,7 @@ export default function SignInPage() {
   const [notice, setNotice] = useState<string | null>(null)
 
   if (loading) return <LoadingScreen />
-  if (session) return <Navigate to="/" replace />
+  if (session) return <Navigate to={next} replace />
 
   const isSignUp = mode === 'sign-up'
 
@@ -45,7 +50,7 @@ export default function SignInPage() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: redirectTo },
         })
         if (error) throw error
         // No session means the project requires confirming the email first.
@@ -71,7 +76,7 @@ export default function SignInPage() {
     run(async () => {
       const { error } = await supabase.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: redirectTo },
       })
       if (error) throw error
       return 'Check your email for a sign-in link.'
@@ -90,6 +95,12 @@ export default function SignInPage() {
       <p className="mt-1 text-slate-600">
         Keep track of pet care with everyone in your household.
       </p>
+      {next.startsWith('/join/') && (
+        <p className="mt-3 rounded-lg bg-teal-50 p-3 text-sm text-teal-900">
+          You’ve been invited to a household. Sign in or create an account to
+          join it.
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <label className="block text-sm font-medium text-slate-700">

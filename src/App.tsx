@@ -4,6 +4,7 @@ import AuthProvider from './features/auth/AuthProvider.tsx'
 import RequireAuth from './features/auth/RequireAuth.tsx'
 import SignInPage from './features/auth/SignInPage.tsx'
 import HouseholdGate from './features/household/HouseholdGate.tsx'
+import JoinHouseholdPage from './features/household/JoinHouseholdPage.tsx'
 import HealthPage from './features/health/HealthPage.tsx'
 import PetDetailPage from './features/pets/PetDetailPage.tsx'
 import PetFormPage from './features/pets/PetFormPage.tsx'
@@ -17,6 +18,8 @@ export default function App() {
       <Routes>
         <Route path="sign-in" element={<SignInPage />} />
         <Route element={<RequireAuth />}>
+          {/* Outside HouseholdGate: people joining have no household yet. */}
+          <Route path="join/:code" element={<JoinHouseholdPage />} />
           <Route element={<HouseholdGate />}>
             <Route element={<AppLayout />}>
               <Route index element={<TodayPage />} />

@@ -45,6 +45,26 @@ isOneToOne: false
       referencedColumns: ["id","household_id"]
     }
                   ]
+                },"household_invites": {
+                  Row: {
+                    "code": string,"created_at": string,"created_by": string | null,"expires_at": string,"household_id": string,"id": string,"max_uses": number | null,"use_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"created_by"?: string | null,"expires_at": string,"household_id": string,"id"?: string,"max_uses"?: number | null,"use_count"?: number
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"household_id"?: string,"id"?: string,"max_uses"?: number | null,"use_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "household_invites_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"household_members": {
                   Row: {
                     "display_name": string,"household_id": string,"joined_at": string,"role": string,"user_id": string
@@ -201,6 +221,44 @@ isOneToOne: false
           Functions: {
             "create_household":
 { Args: { "household_name": string,"member_display_name": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"id": string,
+"name": string,
+"vet_clinic_address": string | null,
+"vet_clinic_name": string | null,
+"vet_clinic_phone": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "households"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"create_household_invite":
+{ Args: { "single_use"?: boolean,"target_household_id": string,"valid_days"?: number }; Returns: {
+              "code": string,
+"created_at": string,
+"created_by": string | null,
+"expires_at": string,
+"household_id": string,
+"id": string,
+"max_uses": number | null,
+"use_count": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "household_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"get_household_invite":
+{ Args: { "invite_code": string }; Returns: {
+              "expires_at": string,"household_name": string,"invited_by": string,"status": string
+            }[]
+                           },
+"join_household":
+{ Args: { "invite_code": string,"member_display_name": string }; Returns: {
               "created_at": string,
 "created_by": string | null,
 "id": string,

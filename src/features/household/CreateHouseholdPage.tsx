@@ -48,6 +48,10 @@ export default function CreateHouseholdPage({ onCreated }: Props) {
         A household is everyone who looks after the same pets. You can invite
         the others later.
       </p>
+      <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
+        Joining someone else’s household? Open the invite link they sent you
+        instead.
+      </p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
         <div>
