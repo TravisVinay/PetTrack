@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { followUpsFor, type FollowUpId } from './followUps.ts'
 import type { RedFlagId } from './redFlags.ts'
 import {
   DETAILS_MAX,
@@ -39,7 +40,7 @@ function Choice<V extends string>({
     <fieldset aria-describedby={error ? `${name}-error` : undefined}>
       <legend className="text-sm font-semibold text-slate-800">{legend}</legend>
       <div
-        className={`mt-1.5 grid gap-1.5 ${options.length === 4 ? 'grid-cols-2' : 'grid-cols-3'}`}
+        className={`mt-1.5 grid gap-1.5 ${options.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
       >
         {options.map((o) => (
           <label
@@ -99,6 +100,12 @@ export default function SymptomForm({
   ) {
     setAnswers((a) => ({ ...a, [key]: value }))
   }
+
+  function setFollowUp(id: FollowUpId, value: string) {
+    setAnswers((a) => ({ ...a, followUps: { ...a.followUps, [id]: value } }))
+  }
+
+  const followUps = followUpsFor(answers)
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -188,6 +195,27 @@ export default function SymptomForm({
           ))}
         </div>
       </div>
+
+      {followUps.length > 0 && (
+        <div className="space-y-4 rounded-xl bg-slate-50 p-3">
+          <p className="text-sm font-semibold text-slate-800">
+            A few more questions{' '}
+            <span className="font-normal text-slate-500">
+              (skip any you’re not sure about)
+            </span>
+          </p>
+          {followUps.map((q) => (
+            <Choice
+              key={q.id}
+              name={q.id}
+              legend={q.question}
+              options={q.options}
+              value={answers.followUps[q.id] ?? null}
+              onChange={(v) => setFollowUp(q.id, v)}
+            />
+          ))}
+        </div>
+      )}
 
       <Choice
         name="since"

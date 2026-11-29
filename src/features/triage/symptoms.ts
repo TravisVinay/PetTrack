@@ -6,6 +6,11 @@
  * vomit). Those still route to the emergency screen: see impliedRedFlags().
  */
 
+import {
+  describeFollowUps,
+  followUpRedFlags,
+  type FollowUpAnswers,
+} from './followUps.ts'
 import type { RedFlagId } from './redFlags.ts'
 
 export const EATING = [
@@ -163,6 +168,8 @@ export type SymptomAnswers = {
   since: Value<typeof SINCE> | null
   trend: Value<typeof TREND> | null
   details: string
+  /** Answers to the follow-up questions (followUps.ts), all optional. */
+  followUps: FollowUpAnswers
 }
 
 export function emptyAnswers(): SymptomAnswers {
@@ -174,6 +181,7 @@ export function emptyAnswers(): SymptomAnswers {
     since: null,
     trend: null,
     details: '',
+    followUps: {},
   }
 }
 
@@ -206,8 +214,9 @@ export function validateAnswers(answers: SymptomAnswers): AnswerErrors {
 }
 
 /**
- * Red flags that the step-2 answers amount to, e.g. "blood in the vomit".
- * Any match goes to the emergency screen, as if the flag had been ticked.
+ * Red flags that the step-2 answers amount to, e.g. "blood in the vomit" or
+ * a follow-up answer like "can't stand". Any match goes to the emergency
+ * screen, as if the flag had been ticked.
  */
 export function impliedRedFlags(answers: SymptomAnswers): RedFlagId[] {
   const flags = new Set<RedFlagId>()
@@ -215,6 +224,7 @@ export function impliedRedFlags(answers: SymptomAnswers): RedFlagId[] {
     const flag = ALL_SYMPTOMS.find((s) => s.id === id)?.redFlag
     if (flag) flags.add(flag)
   }
+  for (const flag of followUpRedFlags(answers)) flags.add(flag)
   return [...flags]
 }
 
@@ -248,6 +258,7 @@ export function describeAnswers(answers: SymptomAnswers): string[] {
     const symptom = ALL_SYMPTOMS.find((s) => s.id === id)
     if (symptom) lines.push(symptom.label)
   }
+  lines.push(...describeFollowUps(answers))
   if (answers.since) lines.push(STARTED[answers.since])
   if (answers.trend)
     lines.push(`Since then: ${labelOf(TREND, answers.trend).toLowerCase()}`)

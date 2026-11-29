@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,7 +6,7 @@ import { writeCache } from '../../lib/localCache.ts'
 import type { Clinic } from '../clinic/clinic.ts'
 import type { CurrentHousehold } from '../household/householdApi.ts'
 import { HouseholdContext } from '../household/householdContext.ts'
-import AdviceResultPage from './AdviceResultPage.tsx'
+import TriageResultPage from './TriageResultPage.tsx'
 import EmergencyPage from './EmergencyPage.tsx'
 import { pendingChecks } from './pendingChecks.ts'
 import SymptomCheckPage from './SymptomCheckPage.tsx'
@@ -70,7 +70,7 @@ function renderAt(path: string) {
         <Routes>
           <Route path="health/check" element={<SymptomCheckPage />} />
           <Route path="health/check/emergency" element={<EmergencyPage />} />
-          <Route path="health/check/result" element={<AdviceResultPage />} />
+          <Route path="health/check/result" element={<TriageResultPage />} />
         </Routes>
       </MemoryRouter>
     </HouseholdContext.Provider>,
@@ -155,8 +155,39 @@ describe('step 2: the symptom form', () => {
   })
 })
 
-describe('advice before the guided triage (until task 019)', () => {
-  it('tells the owner to call the vet, with what to say', async () => {
+describe('follow-up questions', () => {
+  it('asks only about what was chosen, and lets them be skipped', async () => {
+    const user = await openForm()
+    expect(screen.queryByText('A few more questions')).toBeNull()
+
+    await user.click(screen.getByLabelText('Limping'))
+    expect(screen.getByText(/A few more questions/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: 'Is it putting weight on the leg?' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/keeping water down/)).toBeNull()
+
+    await user.click(screen.getByLabelText('Limping'))
+    expect(screen.queryByText(/A few more questions/)).toBeNull()
+  })
+
+  it('treats “can’t stand” as an emergency', async () => {
+    const user = await openForm()
+    await user.click(screen.getByRole('radio', { name: 'Very low' }))
+    await user.click(screen.getByRole('radio', { name: 'No, can’t stand' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Something you chose can be an emergency.',
+    )
+    await user.click(screen.getByRole('button', { name: 'Get help now' }))
+    expect(
+      screen.getByRole('heading', { name: 'Get help now' }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('the guided triage result', () => {
+  it('says to see a vet within 24 hours, why, and what to tell the vet', async () => {
     const user = await openForm()
 
     await user.click(screen.getByRole('radio', { name: 'Less' }))
@@ -170,11 +201,20 @@ describe('advice before the guided triage (until task 019)', () => {
     await user.click(screen.getByRole('button', { name: 'Get advice' }))
 
     expect(
-      screen.getByRole('heading', { name: 'Call your vet for advice' }),
+      screen.getByRole('heading', { name: 'See a vet within 24 hours' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('It has been getting worse for a day or more.'),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: /Call Northside Vet/ }),
     ).toHaveAttribute('href', 'tel:2065550142')
+    expect(
+      screen.getByRole('heading', {
+        name: 'Common causes to ask your vet about',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Something stuck in the gut/)).toBeInTheDocument()
     for (const line of [
       'Rex, Labrador, 3 years',
       'Eating: less',
@@ -194,9 +234,36 @@ describe('advice before the guided triage (until task 019)', () => {
     ).toHaveAttribute('href', '/health/check?pet=p1')
   })
 
-  it('saves the check as "call your vet", with answers and context', async () => {
+  it('says “watch closely”, still with the call button, only for reassuring answers', async () => {
+    const user = await openForm()
+    await user.click(screen.getByLabelText('Vomited once'))
+    await user.click(
+      within(
+        screen.getByRole('group', { name: 'Is it keeping water down?' }),
+      ).getByRole('radio', { name: 'Yes' }),
+    )
+    await user.click(screen.getByRole('radio', { name: 'Today' }))
+    await user.click(screen.getByRole('radio', { name: 'Same' }))
+    await user.click(screen.getByRole('button', { name: 'Get advice' }))
+
+    expect(
+      screen.getByRole('heading', { name: 'Watch closely at home' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/call your vet if anything below/i),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Call Northside Vet/ }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Watch for' }),
+    ).toBeInTheDocument()
+  })
+
+  it('saves the check with the rules’ answer, answers and context', async () => {
     const user = await openForm()
     await user.click(screen.getByLabelText('Limping'))
+    await user.click(screen.getByRole('radio', { name: 'Not at all' }))
     await user.click(screen.getByRole('radio', { name: 'Today' }))
     await user.click(screen.getByRole('button', { name: 'Get advice' }))
 
@@ -207,13 +274,19 @@ describe('advice before the guided triage (until task 019)', () => {
       expect.objectContaining({
         pet_id: 'p1',
         household_id: 'h1',
-        urgency: 'call_vet',
+        urgency: 'vet_24h',
         red_flags: [],
-        result: null,
+        result: expect.objectContaining({
+          urgency: 'vet_24h',
+          reasons: [
+            'Not putting any weight on a leg can mean a fracture or serious injury.',
+          ],
+        }),
         input: expect.objectContaining({
           answers: expect.objectContaining({
             symptoms: ['limping'],
             since: 'today',
+            followUps: { limp_weight: 'none' },
           }),
           context,
         }),

@@ -13,7 +13,7 @@ import PetFormPage from './features/pets/PetFormPage.tsx'
 import PetsPage from './features/pets/PetsPage.tsx'
 import SettingsPage from './features/settings/SettingsPage.tsx'
 import TodayPage from './features/today/TodayPage.tsx'
-import AdviceResultPage from './features/triage/AdviceResultPage.tsx'
+import TriageResultPage from './features/triage/TriageResultPage.tsx'
 import EmergencyPage from './features/triage/EmergencyPage.tsx'
 import SymptomCheckPage from './features/triage/SymptomCheckPage.tsx'
 
@@ -48,7 +48,7 @@ export default function App() {
               />
               <Route
                 path="health/check/result"
-                element={<AdviceResultPage />}
+                element={<TriageResultPage />}
               />
               <Route
                 path="health/appointments/new"

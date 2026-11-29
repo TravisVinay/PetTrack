@@ -13,10 +13,11 @@ import {
   type RedFlagId,
   type ToxinId,
 } from './redFlags.ts'
-import { adviceCheck, rememberCheck } from './symptomCheck.ts'
+import { rememberCheck, triageCheck } from './symptomCheck.ts'
 import SymptomForm from './SymptomForm.tsx'
-import type { SymptomAnswers } from './symptoms.ts'
+import { impliedRedFlags, type SymptomAnswers } from './symptoms.ts'
 import { loadTriageContext } from './triageContextApi.ts'
+import { triage } from './triageRules.ts'
 
 function toggle<T>(list: readonly T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item]
@@ -98,12 +99,21 @@ export default function SymptomCheckPage() {
   }
 
   function getAdvice(answers: SymptomAnswers) {
-    const row = adviceCheck({
+    const known = context.status === 'ready' ? context.data : null
+    const result = triage({ answers, context: known, species: pet?.species })
+    // The form already routes red flags to the emergency screen; if the rules
+    // still find one, go there too rather than show anything less urgent.
+    if (result.urgency === 'emergency') {
+      goToEmergency(impliedRedFlags(answers), [])
+      return
+    }
+    const row = triageCheck({
       id: newCheckId(),
       petId: petId ?? '',
       householdId: household.id,
       answers,
-      context: context.status === 'ready' ? context.data : null,
+      context: known,
+      result,
       now: new Date(),
     })
     rememberCheck(row)

@@ -9,6 +9,7 @@ import { readCache, writeCache } from '../../lib/localCache.ts'
 import type { RedFlagId } from './redFlags.ts'
 import type { SymptomAnswers } from './symptoms.ts'
 import type { TriageContext } from './triageContext.ts'
+import type { TriageResult } from './triageRules.ts'
 
 export type Urgency = 'emergency' | 'vet_24h' | 'call_vet' | 'monitor'
 
@@ -35,15 +36,16 @@ export type SymptomInput = {
 }
 
 /**
- * A check with no red flags. Until the guided triage exists (task 019) the
- * answer is always "call your vet for advice": never a lower urgency.
+ * A check with no red flags ticked, answered by the guided triage rules
+ * (triageRules.ts). Its urgency is exactly the rules' answer.
  */
-export function adviceCheck(params: {
+export function triageCheck(params: {
   id: string
   petId: string
   householdId: string
   answers: SymptomAnswers
   context: TriageContext | null
+  result: TriageResult
   now: Date
 }): SymptomCheckRow {
   const input: SymptomInput = {
@@ -58,8 +60,8 @@ export function adviceCheck(params: {
     household_id: params.householdId,
     input: input as unknown as NonNullable<Json>,
     red_flags: [],
-    result: null,
-    urgency: 'call_vet',
+    result: params.result as unknown as Json,
+    urgency: params.result.urgency,
     created_at: params.now.toISOString(),
   }
 }

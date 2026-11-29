@@ -119,6 +119,7 @@ describe('describeAnswers', () => {
         since: '1_3_days',
         trend: 'worse',
         details: '  Ate part of a sock? ',
+        followUps: {},
       }),
     ).toEqual([
       'Eating: less',
