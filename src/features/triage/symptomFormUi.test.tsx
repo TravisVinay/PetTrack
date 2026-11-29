@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { writeCache } from '../../lib/localCache.ts'
+import { AuthContext, type AuthState } from '../auth/authContext.ts'
 import type { Clinic } from '../clinic/clinic.ts'
 import type { CurrentHousehold } from '../household/householdApi.ts'
 import { HouseholdContext } from '../household/householdContext.ts'
@@ -29,10 +30,23 @@ vi.mock('../pets/petsApi.ts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   listPets: net.listPets,
 }))
-vi.mock('./symptomChecksApi.ts', () => ({ sendCheck: net.sendCheck }))
+vi.mock('./symptomChecksApi.ts', () => ({
+  sendCheck: net.sendCheck,
+  getSymptomCheck: async () => null,
+}))
 vi.mock('./triageContextApi.ts', () => ({
   loadTriageContext: net.loadTriageContext,
 }))
+vi.mock('../logs/logsApi.ts', () => ({
+  listMemberNames: async () => new Map([['u1', 'Alice']]),
+}))
+
+const auth = {
+  loading: false,
+  session: null,
+  user: { id: 'u1', email: 'alice@example.com' },
+  signOut: vi.fn(),
+} as unknown as AuthState
 
 const household = {
   household: { id: 'h1', name: 'The Riveras' },
@@ -65,15 +79,17 @@ const context: TriageContext = {
 
 function renderAt(path: string) {
   return render(
-    <HouseholdContext.Provider value={household}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="health/check" element={<SymptomCheckPage />} />
-          <Route path="health/check/emergency" element={<EmergencyPage />} />
-          <Route path="health/check/result" element={<TriageResultPage />} />
-        </Routes>
-      </MemoryRouter>
-    </HouseholdContext.Provider>,
+    <AuthContext.Provider value={auth}>
+      <HouseholdContext.Provider value={household}>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="health/check" element={<SymptomCheckPage />} />
+            <Route path="health/check/emergency" element={<EmergencyPage />} />
+            <Route path="health/check/result" element={<TriageResultPage />} />
+          </Routes>
+        </MemoryRouter>
+      </HouseholdContext.Provider>
+    </AuthContext.Provider>,
   )
 }
 
@@ -344,10 +360,13 @@ describe('red flags described in other words', () => {
 })
 
 describe('the advice page on its own', () => {
-  it('still offers a call when the check is not on this phone', () => {
+  it('still offers a call when the check can’t be found', async () => {
     renderAt('/health/check/result?check=unknown')
     expect(
-      screen.getByRole('heading', { name: 'Call your vet for advice' }),
+      await screen.findByRole('heading', { name: 'Call your vet for advice' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/isn’t on this phone and couldn’t be loaded/),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: /Call Northside Vet/ }),

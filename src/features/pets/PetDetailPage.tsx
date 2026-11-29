@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import LoadError from '../../components/LoadError.tsx'
 import { useLoad } from '../../lib/useLoad.ts'
 import MedicationsSection from '../medications/MedicationsSection.tsx'
+import CheckHistory from '../triage/CheckHistory.tsx'
 import PetCareControls from '../logs/PetCareControls.tsx'
 import RecentActivity from '../logs/RecentActivity.tsx'
 import {
@@ -109,6 +110,10 @@ function PetDetails({ pet }: { pet: Pet }) {
         >
           + Add a vet visit for {pet.name}
         </Link>
+      </div>
+
+      <div className="mt-5">
+        <CheckHistory petId={pet.id} />
       </div>
 
       <div className="mt-5">

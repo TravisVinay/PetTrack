@@ -26,6 +26,9 @@ vi.mock('../household/useHouseholdChanges.ts', () => ({
 vi.mock('../medications/medicationsApi.ts', () => ({
   listMedications: vi.fn(async () => []),
 }))
+vi.mock('../triage/symptomChecksApi.ts', () => ({
+  listSymptomChecks: vi.fn(async () => []),
+}))
 vi.mock('../logs/logsApi.ts', () => ({
   listRecentLogs: vi.fn(async () => []),
   listLogsSince: vi.fn(async () => []),
