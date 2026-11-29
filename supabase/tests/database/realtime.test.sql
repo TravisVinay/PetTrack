@@ -92,6 +92,36 @@ select is_empty(
   'signed-out visitors cannot receive changes'
 );
 
+-- ---------------------------------------------------------------------------
+-- Medications and doses are broadcast too (giving a dose, undoing it)
+-- ---------------------------------------------------------------------------
 reset role;
+delete from realtime.messages;
+
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","role":"authenticated"}', true);
+
+insert into public.medications (id, pet_id, name, times_of_day)
+values ('0000000a-0000-0000-0000-0000000000b1', '0000000a-0000-0000-0000-000000000001',
+        'Apoquel', '{08:00}');
+insert into public.medication_doses (id, medication_id)
+values ('0000000a-0000-0000-0000-0000000000c1', '0000000a-0000-0000-0000-0000000000b1');
+delete from public.medication_doses where id = '0000000a-0000-0000-0000-0000000000c1';
+update public.medications set active = false
+where id = '0000000a-0000-0000-0000-0000000000b1';
+
+reset role;
+select results_eq(
+  $$ select topic, event, private, payload->>'operation'
+     from realtime.messages order by inserted_at, id $$,
+  $$ values
+     (current_setting('test.topic_a'), 'medications', true, 'INSERT'),
+     (current_setting('test.topic_a'), 'medication_doses', true, 'INSERT'),
+     (current_setting('test.topic_a'), 'medication_doses', true, 'DELETE'),
+     (current_setting('test.topic_a'), 'medications', true, 'UPDATE') $$,
+  'medication and dose changes broadcast privately on the household channel'
+);
+
 select * from finish();
 rollback;

@@ -28,6 +28,9 @@ const petsApi = vi.hoisted(() => ({ listPets: vi.fn() }))
 
 vi.mock('../logs/logsApi.ts', () => logsApi)
 vi.mock('../pets/petsApi.ts', () => petsApi)
+vi.mock('../medications/medicationsApi.ts', () => ({
+  listHouseholdMedications: async () => [],
+}))
 vi.mock('../household/useHouseholdChanges.ts', () => ({
   useHouseholdChanges: () => {},
 }))

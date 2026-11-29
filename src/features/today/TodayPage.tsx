@@ -8,6 +8,7 @@ import {
   progressText,
 } from '../logs/careRoutine.ts'
 import PetCareControls from '../logs/PetCareControls.tsx'
+import TodayMedications from '../medications/TodayMedications.tsx'
 import {
   useLastLogs,
   useMemberName,
@@ -141,10 +142,7 @@ export default function TodayPage() {
 
         {pets.status === 'ready' && pets.data.length > 0 && (
           <>
-            <ComingSoon
-              title="Medications"
-              text="Doses due today will show here once medication schedules are added."
-            />
+            <TodayMedications pets={pets.data} />
             <ComingSoon
               title="Appointments"
               text="Your next vet visit will show here once appointments are added."

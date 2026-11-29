@@ -1,4 +1,6 @@
+import { useContext } from 'react'
 import { Link } from 'react-router'
+import { QuickLogContext } from '../logs/quickLogContext.ts'
 import LoadError from '../../components/LoadError.tsx'
 import { useLoad } from '../../lib/useLoad.ts'
 import { listMedications, type MedicationWithDoses } from './medicationsApi.ts'
@@ -52,7 +54,9 @@ function MedicationRow({
 
 /** A pet's medications with when each is next due. */
 export default function MedicationsSection({ petId }: { petId: string }) {
-  const meds = useLoad(`meds:${petId}`, () => listMedications(petId))
+  // Reloads when doses are given here or on another member's phone.
+  const version = useContext(QuickLogContext)?.version ?? 0
+  const meds = useLoad(`meds:${petId}`, () => listMedications(petId), version)
   const now = new Date()
 
   return (

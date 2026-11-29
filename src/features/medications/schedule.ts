@@ -43,6 +43,9 @@ export const DEFAULT_TIME = '09:00'
 
 const DAY_MS = 86_400_000
 
+/** Doses up to this far "in the future" still count (clocks disagree). */
+export const CLOCK_SKEW_MS = 2 * 60_000
+
 /** Minutes after midnight for 'HH:MM[:SS]', or null if it isn't a time. */
 export function parseTime(value: string): number | null {
   const match = /^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(value.trim())
@@ -187,6 +190,43 @@ export function doseWindowStart(
   return windowStartFor(slots, anchorSlot(slots, now))
 }
 
+/**
+ * Matches doses to slots: walks the slots in order from the anchor; each dose
+ * skips slots whose late cutoff has passed (missed), then covers the next one
+ * owed. Returns the slot owed next and which dose covered which slot.
+ */
+function matchDoses<D extends Dose>(
+  slots: Slots,
+  doses: readonly D[],
+  now: Date,
+): { due: number; covered: Map<number, D> } {
+  const anchor = anchorSlot(slots, now)
+  const windowStart = windowStartFor(slots, anchor).getTime()
+  // The server stamps given_at, and a phone's clock can be a little behind,
+  // so a dose given "just now" may look slightly in the future.
+  const latest = now.getTime() + CLOCK_SKEW_MS
+  const given = doses
+    .map((dose) => ({ dose, t: new Date(dose.given_at).getTime() }))
+    .filter(({ t }) => t >= windowStart && t <= latest)
+    .sort((a, b) => a.t - b.t)
+
+  let due = anchor
+  const covered = new Map<number, D>()
+  for (const { dose, t } of given) {
+    while (lateCutoff(slots, due) <= t) due++
+    covered.set(due, dose)
+    due++
+  }
+  while (lateCutoff(slots, due) <= now.getTime()) due++
+  return { due, covered }
+}
+
+/** The course is over once its last day has passed (or it has no days). */
+function courseOver(med: MedicationSchedule, slots: Slots, now: Date) {
+  const end = med.end_date ? parseDay(med.end_date) : null
+  return slots.last < 0 || (end !== null && daysBetween(end, now) > 0)
+}
+
 /** When the next dose of a medication is due, given the doses already given. */
 export function nextDoseDue(
   med: MedicationSchedule,
@@ -196,31 +236,78 @@ export function nextDoseDue(
   if (!med.active) return { kind: 'stopped' }
   const slots = buildSlots(med)
   if (!slots) return { kind: 'as_needed' }
+  if (courseOver(med, slots, now)) return { kind: 'finished' }
 
-  // The course is over once its last day has passed.
-  const end = med.end_date ? parseDay(med.end_date) : null
-  if (slots.last < 0 || (end && daysBetween(end, now) > 0)) {
-    return { kind: 'finished' }
-  }
-
-  const anchor = anchorSlot(slots, now)
-  const windowStart = windowStartFor(slots, anchor).getTime()
-  const given = doses
-    .map((dose) => new Date(dose.given_at).getTime())
-    .filter((t) => t >= windowStart && t <= now.getTime())
-    .sort((a, b) => a - b)
-
-  // Walk the slots in order. Each dose skips slots whose late cutoff has
-  // passed (missed), then covers the next one owed.
-  let due = anchor
-  for (const t of given) {
-    while (lateCutoff(slots, due) <= t) due++
-    due++
-  }
-  while (lateCutoff(slots, due) <= now.getTime()) due++
+  const { due } = matchDoses(slots, doses, now)
   if (due > slots.last) return { kind: 'finished' }
   const at = slots.at(due)
   return { kind: 'due', at, overdue: at.getTime() <= now.getTime() }
+}
+
+export type DoseSlotStatus =
+  /** A dose was given for this time. */
+  | 'given'
+  /** Its time passed long enough ago that it was skipped. */
+  | 'missed'
+  /** The dose owed now: its time has passed and it hasn't been given. */
+  | 'overdue'
+  /** The dose owed next, later today. */
+  | 'next'
+  /** A later dose today, after the next one. */
+  | 'later'
+
+export type DoseSlot<D extends Dose = Dose> = {
+  at: Date
+  status: DoseSlotStatus
+  /** The dose that covered this time, when status is 'given'. */
+  dose: D | null
+}
+
+/**
+ * Today's dose times for a medication and what happened to each, plus an
+ * overdue dose from yesterday (e.g. last night's) if one is still owed.
+ * Empty for stopped, as-needed and finished medications, and on days with no
+ * dose (every-N-days and weekly schedules).
+ */
+export function todaysDoses<D extends Dose>(
+  med: MedicationSchedule,
+  doses: readonly D[],
+  now: Date,
+): DoseSlot<D>[] {
+  if (!med.active) return []
+  const slots = buildSlots(med)
+  if (!slots || courseOver(med, slots, now)) return []
+
+  const indices: number[] = []
+  const days = daysBetween(slots.start, now)
+  if (days >= 0 && days % slots.period === 0) {
+    const first = (days / slots.period) * slots.perDay
+    for (let i = first; i < first + slots.perDay && i <= slots.last; i++) {
+      indices.push(i)
+    }
+  }
+
+  const { due, covered } = matchDoses(slots, doses, now)
+  // A dose from before today that is still owed comes first.
+  if (
+    due <= slots.last &&
+    (indices.length === 0 || due < indices[0]) &&
+    slots.at(due).getTime() <= now.getTime()
+  ) {
+    indices.unshift(due)
+  }
+
+  return indices.map((i) => {
+    const at = slots.at(i)
+    const dose = covered.get(i) ?? null
+    let status: DoseSlotStatus
+    if (dose) status = 'given'
+    else if (i < due) status = 'missed'
+    else if (i === due)
+      status = at.getTime() <= now.getTime() ? 'overdue' : 'next'
+    else status = 'later'
+    return { at, status, dose }
+  })
 }
 
 // ---------------------------------------------------------------------------

@@ -5,6 +5,7 @@ import {
   doseWindowStart,
   nextDoseDue,
   parseTime,
+  todaysDoses,
   type Dose,
   type MedicationSchedule,
   type NextDose,
@@ -368,6 +369,116 @@ describe('nextDoseDue: late doses are not counted twice', () => {
     expect(nextDoseDue(twice, doses, at(2026, 1, 13, 9))).toEqual(
       due(at(2026, 1, 13, 8), true),
     )
+  })
+})
+
+describe('nextDoseDue: clocks that disagree', () => {
+  it('counts a dose stamped a minute ahead of this phone’s clock', () => {
+    const doses = [dose(at(2026, 1, 12, 9, 1))]
+    expect(nextDoseDue(med(), doses, at(2026, 1, 12, 9))).toEqual(
+      due(at(2026, 1, 13, 8)),
+    )
+  })
+})
+
+describe('todaysDoses', () => {
+  const twice = med({ times_of_day: ['08:00', '20:00'] })
+  const statuses = (slots: ReturnType<typeof todaysDoses>) =>
+    slots.map((s) => [s.at.getHours(), s.status])
+
+  it('lists today’s times as next and later before any are due', () => {
+    expect(statuses(todaysDoses(twice, [], at(2026, 1, 12, 7)))).toEqual([
+      [8, 'next'],
+      [20, 'later'],
+    ])
+  })
+
+  it('marks the owed dose overdue once its time passes', () => {
+    expect(statuses(todaysDoses(twice, [], at(2026, 1, 12, 9)))).toEqual([
+      [8, 'overdue'],
+      [20, 'later'],
+    ])
+  })
+
+  it('shows which dose covered which time', () => {
+    const morning = dose(at(2026, 1, 12, 8, 5))
+    const slots = todaysDoses(twice, [morning], at(2026, 1, 12, 9))
+    expect(statuses(slots)).toEqual([
+      [8, 'given'],
+      [20, 'next'],
+    ])
+    expect(slots[0].dose).toBe(morning)
+    expect(slots[1].dose).toBeNull()
+  })
+
+  it('marks a skipped dose as missed', () => {
+    // Morning never given; at 6 PM it is past the 5 PM cutoff.
+    expect(statuses(todaysDoses(twice, [], at(2026, 1, 12, 18)))).toEqual([
+      [8, 'missed'],
+      [20, 'next'],
+    ])
+  })
+
+  it('counts an early evening dose against the evening', () => {
+    const doses = [dose(at(2026, 1, 12, 8)), dose(at(2026, 1, 12, 15))]
+    expect(statuses(todaysDoses(twice, doses, at(2026, 1, 12, 16)))).toEqual([
+      [8, 'given'],
+      [20, 'given'],
+    ])
+  })
+
+  it('puts last night’s overdue dose first', () => {
+    // Morning on the 11th given, evening not; it's 1 AM on the 12th.
+    const doses = [dose(at(2026, 1, 11, 8))]
+    const slots = todaysDoses(twice, doses, at(2026, 1, 12, 1))
+    expect(
+      slots.map((s) => [s.at.getDate(), s.at.getHours(), s.status]),
+    ).toEqual([
+      [11, 20, 'overdue'],
+      [12, 8, 'later'],
+      [12, 20, 'later'],
+    ])
+  })
+
+  it('is empty on days between every-N-days doses', () => {
+    const every3 = med({ frequency: 'every_n_days', interval_days: 3 })
+    const given = [dose(at(2026, 1, 10, 8))]
+    expect(todaysDoses(every3, given, at(2026, 1, 11, 9))).toEqual([])
+    expect(statuses(todaysDoses(every3, given, at(2026, 1, 13, 7)))).toEqual([
+      [8, 'next'],
+    ])
+  })
+
+  it('still shows a missed every-N-days dose on the days after', () => {
+    const every3 = med({ frequency: 'every_n_days', interval_days: 3 })
+    expect(statuses(todaysDoses(every3, [], at(2026, 1, 14, 9)))).toEqual([
+      [8, 'overdue'],
+    ])
+  })
+
+  it('shows the weekly dose only on its weekday', () => {
+    const weekly = med({ frequency: 'weekly', times_of_day: ['18:00'] })
+    expect(todaysDoses(weekly, [], at(2026, 1, 16, 9))).toEqual([]) // Friday
+    expect(statuses(todaysDoses(weekly, [], at(2026, 1, 17, 9)))).toEqual([
+      [18, 'next'],
+    ])
+  })
+
+  it('is empty for stopped, as-needed, not-started and finished meds', () => {
+    const now = at(2026, 1, 12, 9)
+    expect(todaysDoses(med({ active: false }), [], now)).toEqual([])
+    expect(todaysDoses(med({ frequency: 'as_needed' }), [], now)).toEqual([])
+    expect(todaysDoses(med({ start_date: '2026-02-01' }), [], now)).toEqual([])
+    expect(todaysDoses(med({ end_date: '2026-01-11' }), [], now)).toEqual([])
+  })
+
+  it('shows the last day of a course, then nothing once it is given', () => {
+    const course = med({ end_date: '2026-01-12' })
+    const now = at(2026, 1, 12, 9)
+    expect(statuses(todaysDoses(course, [], now))).toEqual([[8, 'overdue']])
+    expect(
+      statuses(todaysDoses(course, [dose(at(2026, 1, 12, 8))], now)),
+    ).toEqual([[8, 'given']])
   })
 })
 
