@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useLoad } from '../../lib/useLoad.ts'
 import { CallClinicLink } from '../clinic/ClinicSection.tsx'
@@ -13,6 +13,10 @@ import {
   type RedFlagId,
   type ToxinId,
 } from './redFlags.ts'
+import { adviceCheck, rememberCheck } from './symptomCheck.ts'
+import SymptomForm from './SymptomForm.tsx'
+import type { SymptomAnswers } from './symptoms.ts'
+import { loadTriageContext } from './triageContextApi.ts'
 
 function toggle<T>(list: readonly T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item]
@@ -24,9 +28,10 @@ function newCheckId(): string {
 }
 
 /**
- * /health/check[?pet=<id>]: step 1 of "Something's wrong?". The red-flag
- * questions come first; ticking any of them leads straight to the emergency
- * screen, without waiting for the network.
+ * /health/check[?pet=<id>]: "Something's wrong?". Step 1 is the red-flag
+ * questions; ticking any of them leads straight to the emergency screen,
+ * without waiting for the network. "None of these" opens step 2, the symptom
+ * form, which ends on the advice screen.
  */
 export default function SymptomCheckPage() {
   const navigate = useNavigate()
@@ -56,22 +61,53 @@ export default function SymptomCheckPage() {
 
   const [flags, setFlags] = useState<RedFlagId[]>([])
   const [toxins, setToxins] = useState<ToxinId[]>([])
-  const [noneApply, setNoneApply] = useState(false)
+  const [step, setStep] = useState<'flags' | 'details'>('flags')
+  const [petMissing, setPetMissing] = useState(false)
+  const top = useRef<HTMLHeadingElement>(null)
 
   // Without a known pet, ask every question rather than wait.
   const species = pet?.species ?? 'other'
   const questions = redFlagsFor(species)
   const result = checkRedFlags({ flags, toxins })
 
-  function getHelp() {
+  // What the app knows about the pet, loaded while the owner fills in step 2.
+  // The form never waits for it; if it hasn't arrived, the check goes without.
+  const contextPetId = step === 'details' ? petId : null
+  const context = useLoad(`triage-context:${contextPetId ?? 'none'}`, () =>
+    contextPetId ? loadTriageContext(contextPetId) : Promise.resolve(null),
+  )
+
+  function goToEmergency(redFlags: RedFlagId[], poisons: ToxinId[]) {
     navigate(
       emergencyPath({
         checkId: newCheckId(),
         petId: petId ?? null,
-        flags: result.flags.map((f) => f.id),
-        toxins: result.toxins.map((t) => t.id),
+        flags: redFlags,
+        toxins: poisons,
       }),
     )
+  }
+
+  function noneOfThese() {
+    if (pets && pets.length > 1 && !petId) {
+      setPetMissing(true)
+      return
+    }
+    setStep('details')
+    top.current?.scrollIntoView?.()
+  }
+
+  function getAdvice(answers: SymptomAnswers) {
+    const row = adviceCheck({
+      id: newCheckId(),
+      petId: petId ?? '',
+      householdId: household.id,
+      answers,
+      context: context.status === 'ready' ? context.data : null,
+      now: new Date(),
+    })
+    rememberCheck(row)
+    navigate(`/health/check/result?check=${row.id}`)
   }
 
   return (
@@ -79,11 +115,33 @@ export default function SymptomCheckPage() {
       <Link to="/health" className="text-sm font-medium text-teal-700">
         ← Health
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold">Something’s wrong?</h1>
+      <h1 ref={top} className="mt-3 text-2xl font-semibold">
+        Something’s wrong?
+      </h1>
 
       {clinic && <CallClinicLink clinic={clinic} className="mt-3" />}
 
-      {pets && pets.length > 1 && (
+      {step === 'details' && (
+        <>
+          <p className="mt-4 flex items-center justify-between gap-2 rounded-lg bg-slate-100 px-3 py-1 text-sm text-slate-700">
+            No emergency signs ticked.
+            <button
+              type="button"
+              onClick={() => setStep('flags')}
+              className="min-h-11 shrink-0 px-1 font-semibold text-teal-700"
+            >
+              Change
+            </button>
+          </p>
+          <SymptomForm
+            petName={pet?.name ?? null}
+            onEmergency={(implied) => goToEmergency(implied, [])}
+            onSubmit={getAdvice}
+          />
+        </>
+      )}
+
+      {step === 'flags' && pets && pets.length > 1 && (
         <fieldset className="mt-4">
           <legend className="text-sm font-semibold text-slate-700">
             Which pet?
@@ -94,7 +152,10 @@ export default function SymptomCheckPage() {
                 key={p.id}
                 type="button"
                 aria-pressed={p.id === petId}
-                onClick={() => setChosen(p.id)}
+                onClick={() => {
+                  setChosen(p.id)
+                  setPetMissing(false)
+                }}
                 className={`min-h-11 rounded-full border px-4 font-medium ${
                   p.id === petId
                     ? 'border-teal-700 bg-teal-700 text-white'
@@ -105,98 +166,92 @@ export default function SymptomCheckPage() {
               </button>
             ))}
           </div>
+          {petMissing && (
+            <p role="alert" className="mt-1 text-sm text-red-700">
+              Choose which pet first.
+            </p>
+          )}
         </fieldset>
       )}
 
-      <fieldset className="mt-5">
-        <legend className="font-semibold">
-          Is any of this happening{pet ? ` to ${pet.name}` : ''} right now?
-        </legend>
-        <p className="text-sm text-slate-600">Tick everything that applies.</p>
-        <ul className="mt-2 space-y-2">
-          {questions.map((flag) => {
-            const ticked = flags.includes(flag.id)
-            return (
-              <li key={flag.id}>
-                <label
-                  className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 ${
-                    ticked ? 'border-red-400 bg-red-50' : 'border-slate-200'
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={ticked}
-                    onChange={() => {
-                      setFlags((f) => toggle(f, flag.id))
-                      setNoneApply(false)
-                    }}
-                    className="h-5 w-5 shrink-0 accent-red-700"
-                  />
-                  <span>{flag.label}</span>
-                </label>
-                {flag.id === 'toxin' && ticked && (
-                  <fieldset className="mt-2 ml-8">
-                    <legend className="text-sm text-slate-700">
-                      What was it? (optional)
-                    </legend>
-                    <div className="mt-1 flex flex-wrap gap-2">
-                      {toxinsFor(species).map((toxin) => (
-                        <label
-                          key={toxin.id}
-                          className="flex min-h-11 items-center gap-2 rounded-full border border-slate-300 px-3 text-sm"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={toxins.includes(toxin.id)}
-                            onChange={() =>
-                              setToxins((t) => toggle(t, toxin.id))
-                            }
-                            className="accent-red-700"
-                          />
-                          {toxin.label}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      </fieldset>
-
-      {!result.isEmergency && (
-        <div className="mt-5">
-          <button
-            type="button"
-            onClick={() => setNoneApply(true)}
-            className="min-h-12 w-full rounded-lg border border-slate-300 px-4 font-medium text-slate-800"
-          >
-            None of these
-          </button>
-          {noneApply && (
-            <div
-              role="status"
-              className="mt-3 rounded-lg bg-slate-100 p-3 text-sm text-slate-800"
-            >
-              <p>
-                No emergency signs ticked. A step-by-step symptom check is
-                coming soon. Until then, if you’re worried, call your vet. If
-                anything above starts happening, come back here.
-              </p>
-              <p className="mt-2 font-medium">
-                This isn’t a diagnosis. When in doubt, call your vet.
-              </p>
-            </div>
-          )}
-        </div>
+      {step === 'flags' && (
+        <fieldset className="mt-5">
+          <legend className="font-semibold">
+            Is any of this happening{pet ? ` to ${pet.name}` : ''} right now?
+          </legend>
+          <p className="text-sm text-slate-600">
+            Tick everything that applies.
+          </p>
+          <ul className="mt-2 space-y-2">
+            {questions.map((flag) => {
+              const ticked = flags.includes(flag.id)
+              return (
+                <li key={flag.id}>
+                  <label
+                    className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 ${
+                      ticked ? 'border-red-400 bg-red-50' : 'border-slate-200'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={ticked}
+                      onChange={() => setFlags((f) => toggle(f, flag.id))}
+                      className="h-5 w-5 shrink-0 accent-red-700"
+                    />
+                    <span>{flag.label}</span>
+                  </label>
+                  {flag.id === 'toxin' && ticked && (
+                    <fieldset className="mt-2 ml-8">
+                      <legend className="text-sm text-slate-700">
+                        What was it? (optional)
+                      </legend>
+                      <div className="mt-1 flex flex-wrap gap-2">
+                        {toxinsFor(species).map((toxin) => (
+                          <label
+                            key={toxin.id}
+                            className="flex min-h-11 items-center gap-2 rounded-full border border-slate-300 px-3 text-sm"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={toxins.includes(toxin.id)}
+                              onChange={() =>
+                                setToxins((t) => toggle(t, toxin.id))
+                              }
+                              className="accent-red-700"
+                            />
+                            {toxin.label}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </fieldset>
       )}
 
-      {result.isEmergency && (
+      {step === 'flags' && !result.isEmergency && (
+        <button
+          type="button"
+          onClick={noneOfThese}
+          className="mt-5 min-h-12 w-full rounded-lg border border-slate-300 px-4 font-medium text-slate-800"
+        >
+          None of these
+        </button>
+      )}
+
+      {step === 'flags' && result.isEmergency && (
         <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-5 bg-white/95 px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.08)]">
           <button
             type="button"
-            onClick={getHelp}
+            onClick={() =>
+              goToEmergency(
+                result.flags.map((f) => f.id),
+                result.toxins.map((t) => t.id),
+              )
+            }
             className="min-h-14 w-full rounded-lg bg-red-700 px-4 text-lg font-bold text-white"
           >
             Get help now

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EmergencyCheck } from './emergency.ts'
+import type { SymptomCheckRow } from './symptomCheck.ts'
 import {
   PENDING_MAX_AGE_MS,
   flushChecks,
@@ -43,7 +44,7 @@ describe('the pending symptom checks', () => {
   it('removes saved checks and keeps ones to retry', async () => {
     queueCheck(check('saved'))
     queueCheck(check('offline'))
-    const send = vi.fn(async (c: EmergencyCheck): Promise<SendOutcome> =>
+    const send = vi.fn(async (c: SymptomCheckRow): Promise<SendOutcome> =>
       c.id === 'saved' ? 'saved' : 'retry',
     )
 

@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase.ts'
-import type { EmergencyCheck } from './emergency.ts'
+import type { SymptomCheckRow } from './symptomCheck.ts'
 import type { SendOutcome } from './pendingChecks.ts'
 
 /**
@@ -18,7 +18,7 @@ export const SEND_TIMEOUT_MS = 15_000
  * Saves a check. Sending one that's already saved counts as saved (same id),
  * so retries are safe.
  */
-export async function sendCheck(check: EmergencyCheck): Promise<SendOutcome> {
+export async function sendCheck(check: SymptomCheckRow): Promise<SendOutcome> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS)
   try {

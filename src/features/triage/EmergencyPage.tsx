@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useLoad } from '../../lib/useLoad.ts'
 import { telHref } from '../clinic/clinic.ts'
@@ -13,34 +13,7 @@ import {
   readEmergencyParams,
   showPoisonHotlines,
 } from './emergency.ts'
-import { flushChecks, isPending, queueCheck } from './pendingChecks.ts'
-import { sendCheck } from './symptomChecksApi.ts'
-
-type SaveState = 'saving' | 'saved' | 'offline' | 'not_saved'
-
-/**
- * Writes the check to this device straight away, then tries to send it.
- * Never holds up the screen.
- */
-function useSaveCheck(
-  check: ReturnType<typeof emergencyCheck> | null,
-): SaveState {
-  const [state, setState] = useState<SaveState>('saving')
-
-  useEffect(() => {
-    if (!check) return
-    queueCheck(check)
-    let active = true
-    flushChecks(sendCheck).then(() => {
-      if (active) setState(isPending(check.id) ? 'offline' : 'saved')
-    })
-    return () => {
-      active = false
-    }
-  }, [check])
-
-  return check ? state : 'not_saved'
-}
+import { saveMessage, useSaveCheck } from './useSaveCheck.ts'
 
 const buttonClass =
   'flex min-h-12 items-center justify-center rounded-lg px-4 py-2 text-center font-semibold break-words'
@@ -181,11 +154,7 @@ export default function EmergencyPage() {
         </p>
 
         <p role="status" className="text-xs text-slate-500">
-          {saved === 'saving' && 'Saving to the health history…'}
-          {saved === 'saved' && `Saved to ${petName}’s health history.`}
-          {saved === 'offline' &&
-            'Not saved yet: no connection. It will be saved when you’re back online.'}
-          {saved === 'not_saved' && 'No pet was chosen, so this isn’t saved.'}
+          {saveMessage(saved, petName)}
         </p>
 
         <Link

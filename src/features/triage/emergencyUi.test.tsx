@@ -160,18 +160,6 @@ describe('the red-flag questions', () => {
       screen.getByRole('link', { name: /Call Northside Vet/ }),
     ).toBeInTheDocument()
   })
-
-  it('does not reassure when nothing is ticked', async () => {
-    const user = userEvent.setup()
-    renderAt('/health/check?pet=p1')
-    await user.click(screen.getByRole('button', { name: 'None of these' }))
-
-    const note = screen.getByRole('status')
-    expect(note).toHaveTextContent('if you’re worried, call your vet')
-    expect(note).toHaveTextContent(
-      'This isn’t a diagnosis. When in doubt, call your vet.',
-    )
-  })
 })
 
 describe('poisoning', () => {

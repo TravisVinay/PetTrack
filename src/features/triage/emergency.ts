@@ -11,6 +11,7 @@ import {
   type RedFlagResult,
   type ToxinId,
 } from './redFlags.ts'
+import type { SymptomCheckRow } from './symptomCheck.ts'
 
 export type Hotline = {
   name: string
@@ -99,16 +100,10 @@ export function readEmergencyParams(search: URLSearchParams): {
 }
 
 /** A symptom_checks row for a check the red flags alone decided. */
-export type EmergencyCheck = {
-  id: string
-  pet_id: string
-  household_id: string
+export type EmergencyCheck = SymptomCheckRow & {
   input: { flags: RedFlagId[]; toxins: ToxinId[] }
-  red_flags: RedFlagId[]
   result: null
   urgency: 'emergency'
-  /** When the owner saw the emergency screen (the row may be saved later). */
-  created_at: string
 }
 
 export function emergencyCheck(params: {

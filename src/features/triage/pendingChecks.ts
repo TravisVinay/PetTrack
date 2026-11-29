@@ -6,23 +6,23 @@
  */
 
 import { readCache, writeCache } from '../../lib/localCache.ts'
-import type { EmergencyCheck } from './emergency.ts'
+import type { SymptomCheckRow } from './symptomCheck.ts'
 
 const KEY = 'pending-symptom-checks'
 
 /** Checks older than this are dropped rather than retried forever. */
 export const PENDING_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
 
-export function pendingChecks(): EmergencyCheck[] {
-  return readCache<EmergencyCheck[]>(KEY) ?? []
+export function pendingChecks(): SymptomCheckRow[] {
+  return readCache<SymptomCheckRow[]>(KEY) ?? []
 }
 
-function store(checks: EmergencyCheck[]) {
+function store(checks: SymptomCheckRow[]) {
   writeCache(KEY, checks)
 }
 
 /** Adds a check to send (or replaces one with the same id). */
-export function queueCheck(check: EmergencyCheck): void {
+export function queueCheck(check: SymptomCheckRow): void {
   store([...pendingChecks().filter((c) => c.id !== check.id), check])
 }
 
@@ -37,7 +37,7 @@ let flushing: Promise<void> | null = null
  * overlap share one run, so a check isn't sent twice at once.
  */
 export function flushChecks(
-  send: (check: EmergencyCheck) => Promise<SendOutcome>,
+  send: (check: SymptomCheckRow) => Promise<SendOutcome>,
   now: Date = new Date(),
 ): Promise<void> {
   if (flushing) return flushing
