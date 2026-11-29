@@ -1,20 +1,28 @@
 ---
 id: "019"
-title: AI triage edge function
+title: Guided triage questions (no AI)
 week: 5
 status: todo
 depends: ["017"]
 ---
 
 ## Goal
-Server-side Claude call that returns structured triage. See `docs/SYMPTOM_CHECKER.md`.
+Turn the symptom form into an urgency level with a short set of follow-up questions, like a
+symptom-checker website. Plain code, no AI. See `docs/SYMPTOM_CHECKER.md`.
 
 ## Steps
-- Load the `claude-api` skill first for current model IDs and SDK usage
-- `supabase/functions/triage`: auth check, per-user rate limit, prompt built from form + context
-- Request structured JSON; validate with a schema (e.g. zod); on failure return `call_vet`
-- Never return an urgency lower than any matched red flag implies
-- **You:** add the Anthropic API key as a Supabase secret (never in the frontend)
+- `src/features/triage/followUps.ts`: a few follow-up questions per symptom, asked only for
+  what was chosen in step 2 (e.g. vomiting: how many times in the last day, keeping water
+  down?; not eating: for how long?; limping: putting any weight on the leg?)
+- `triageRules.ts`: `triage(answers, followUps, context)` returns the urgency
+  (`vet_24h | call_vet | monitor`), the rules that fired with a plain-language reason each,
+  common causes to ask the vet about, what to watch for, and a vet summary
+- Rules can use species and age from `buildTriageContext()` (e.g. a cat not eating for a day,
+  very young or senior pets, getting worse) to pick the more urgent level
+- When rules disagree the most urgent wins; never lower than any red flag; with no rule
+  matched, the answer is `call_vet`, never a blank
+- Replaces the "Call your vet for advice" placeholder from 017
 
 ## Done when
-- Function returns valid results for sample inputs and fails safe on errors
+- Every rule has a passing unit test; sample inputs give the expected urgency and nothing
+  falls through to a blank result

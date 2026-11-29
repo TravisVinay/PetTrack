@@ -10,7 +10,8 @@ depends: ["019"]
 Show the result clearly and save it.
 
 ## Steps
-- Urgency banner (color + words), possible causes, what to watch for, vet summary (copy/share)
+- Urgency banner (color + words), why (the rules that fired), common causes to ask the vet
+  about, what to watch for, vet summary (copy/share)
 - Disclaimer on every result
 - Saved to `symptom_checks`; shown in the pet's history
 

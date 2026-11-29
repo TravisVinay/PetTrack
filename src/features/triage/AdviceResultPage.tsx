@@ -13,7 +13,7 @@ import { saveMessage, useSaveCheck } from './useSaveCheck.ts'
 
 /**
  * /health/check/result?check=<id>: the answer to a check with no red flags.
- * Until the AI triage (task 019) exists this is always "call your vet for
+ * Until the guided triage questions (task 019) exist this is always "call your vet for
  * advice", never anything less urgent.
  */
 export default function AdviceResultPage() {

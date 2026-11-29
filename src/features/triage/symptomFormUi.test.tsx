@@ -155,7 +155,7 @@ describe('step 2: the symptom form', () => {
   })
 })
 
-describe('advice without the AI (until task 019)', () => {
+describe('advice before the guided triage (until task 019)', () => {
   it('tells the owner to call the vet, with what to say', async () => {
     const user = await openForm()
 

@@ -71,8 +71,8 @@ logs, medications, appointments, weights and symptom checks.
   (`pet_id`, `household_id`, `type`, `logged_at`, `logged_by`). Today uses it for "last
   bath 12 days ago". It runs with the caller's permissions, so the `care_logs` row-level
   security applies to it.
-- `symptom_checks.result` is empty when the red-flag check alone decided the outcome, or
-  when the AI call failed.
+- `symptom_checks.result` holds the guided triage's answer (task 019). It is empty when the
+  red-flag check alone decided the outcome.
 - Who did something (`logged_by`, `given_by`, `created_by`) is a user id. Show the name by
   looking up that user's `display_name` in `household_members`.
 

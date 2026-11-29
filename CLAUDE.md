@@ -9,8 +9,8 @@ Shared pet-care tracker for households (feeding, baths, meds, vet appointments) 
 
 ## Stack
 React + TypeScript + Vite (PWA), Tailwind CSS, Supabase (Postgres, Auth, Realtime, Storage,
-Edge Functions), Vitest, deployed on Vercel. The Claude API is called only from a Supabase
-Edge Function.
+Edge Functions), Vitest, deployed on Vercel. Symptom triage is plain-code rules and follow-up
+questions; the app does not call any AI.
 
 ## Task workflow
 Each task file has YAML frontmatter:
@@ -34,15 +34,15 @@ depends: ["006"]
 ## Conventions
 - Mobile-first: check every screen at phone width.
 - Feature code in `src/features/<feature>/`, shared UI in `src/components/`, clients/helpers in `src/lib/`.
-- Pure logic (due-date math, red-flag rules, triage context) goes in plain functions with unit tests.
+- Pure logic (due-date math, red-flag rules, triage context, triage rules) goes in plain functions with unit tests.
 - Never commit secrets. Frontend env vars are `VITE_*` and must only hold public values
-  (Supabase URL and anon key). The Anthropic key lives only in Supabase secrets.
+  (Supabase URL and anon key).
 - Every table has row-level security scoped to the household.
 - Commit messages: `task NNN: short description`.
 
 ## Symptom triage safety rules (do not relax)
 - The red-flag check is plain code, runs first, and goes straight to the emergency screen.
-- AI output can never lower the urgency a red flag set.
+- Nothing after the red-flag check (including the triage rules) can lower the urgency a red flag set.
 - When unsure, choose the more urgent level; never tell the user the pet doesn't need a vet.
-- If the AI call fails or its output doesn't validate, show "Call your vet".
+- If no triage rule matches, or anything goes wrong, show "Call your vet".
 - Every result shows: "This isn't a diagnosis. When in doubt, call your vet."

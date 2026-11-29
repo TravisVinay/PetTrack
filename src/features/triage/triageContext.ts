@@ -2,7 +2,7 @@
  * What the app already knows about a pet that matters when it seems unwell:
  * who the pet is, what medicines it takes, whether meals have been logged as
  * usual, and how its weight is trending. Saved with each symptom check and
- * (task 019) sent to the AI triage.
+ * (task 019) used by the triage rules, e.g. species- and age-specific ones.
  *
  * A plain function of its inputs so it can be tested; loading the inputs is
  * triageContextApi.ts.
@@ -51,7 +51,7 @@ export type TriageContext = {
     neutered: boolean | null
     /** In words, e.g. "3 years, 2 months". */
     age: string | null
-    /** Whole years, for the AI; null if the birthday is unknown. */
+    /** Whole years, for age-based triage rules; null if the birthday is unknown. */
     age_years: number | null
     weight_kg: number | null
   }

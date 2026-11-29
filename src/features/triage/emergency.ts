@@ -120,7 +120,7 @@ export function emergencyCheck(params: {
     household_id: params.householdId,
     input: { flags, toxins: params.result.toxins.map((t) => t.id) },
     red_flags: flags,
-    // No AI ran: the red flags alone set the urgency, and it is final.
+    // No triage questions ran: the red flags alone set the urgency, and it is final.
     result: null,
     urgency: 'emergency',
     created_at: params.now.toISOString(),

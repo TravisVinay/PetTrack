@@ -18,7 +18,7 @@ export type SymptomCheckRow = {
   household_id: string
   input: NonNullable<Json>
   red_flags: RedFlagId[]
-  /** The AI's answer (task 019); null when it didn't run or failed. */
+  /** The guided triage's answer (task 019); null when it didn't run. */
   result: Json | null
   urgency: Urgency
   /** When the owner saw the result (the row may be saved later). */
@@ -35,7 +35,7 @@ export type SymptomInput = {
 }
 
 /**
- * A check with no red flags. Until the AI triage exists (task 019) the
+ * A check with no red flags. Until the guided triage exists (task 019) the
  * answer is always "call your vet for advice": never a lower urgency.
  */
 export function adviceCheck(params: {

@@ -92,7 +92,7 @@ describe('the emergency link', () => {
 })
 
 describe('emergencyCheck', () => {
-  it('is an emergency decided by the red flags alone, with no AI result', () => {
+  it('is an emergency decided by the red flags alone, with no triage result', () => {
     const now = new Date('2026-01-12T20:00:00Z')
     const check = emergencyCheck({
       id: 'c1',

@@ -38,7 +38,8 @@ A guided "Something's wrong" form that's quick to fill in when you're worried.
   button, a red "check the emergency signs" box, "What to tell your vet" and the disclaimer.
   Saved as `call_vet`, `result` null, input = answers + context, via the 016 offline queue
   (row kept on the phone so the page works on reload/offline).
-- For 019: send `input.answers` + `input.context`; the AI result must never go below what
+- For 019 (now plain-code rules, no AI): use `input.answers` + `input.context`; the result
+  must never go below what
   any red flag (including implied ones) set.
 - Left over: no weight log UI yet (task 023), so the weight trend only shows once weights
   exist; a check without a known pet isn't saved.

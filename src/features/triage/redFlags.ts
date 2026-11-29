@@ -2,7 +2,7 @@
  * Emergency red flags: situations where the answer is always "contact a vet
  * now". Plain code, no AI, and it runs before anything else in the symptom
  * check. If any flag matches, the app goes straight to the emergency screen.
- * Nothing later (including the AI) may lower that urgency.
+ * Nothing later (including the triage rules) may lower that urgency.
  *
  * The list follows docs/SYMPTOM_CHECKER.md ("Red flags"). Keep the two in step,
  * and add a test in redFlags.test.ts for every rule.

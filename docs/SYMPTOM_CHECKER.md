@@ -5,15 +5,16 @@ A wrong "it's probably fine" can hurt a pet, so every design choice leans cautio
 
 ## Flow
 
-1. **Emergency red-flag check (plain code, no AI)** — runs first, always.
+1. **Emergency red-flag check (plain code)** — runs first, always.
 2. **Guided symptom form** — checkboxes and short questions, plus optional free text.
 3. **App context** — species, breed, age, weight, current meds, recent logs.
-4. **AI triage** — structured input → structured output (urgency, possible causes, what to watch, vet summary).
+4. **Guided triage questions (plain code, no AI)** — follow-up questions for the chosen
+   symptoms, then fixed rules → urgency, reasons, common causes, what to watch, vet summary.
 5. **Save** the check to the pet's history.
 
 ## 1. Red flags → immediate emergency screen
 
-If any of these are selected, skip the AI and show the emergency screen right away:
+If any of these are selected, skip the rest and show the emergency screen right away:
 
 - Trouble breathing, choking
 - Collapse, can't stand, unresponsive
@@ -52,27 +53,30 @@ The list lives in one file (`src/features/triage/redFlags.ts`) with unit tests f
 - Current medications (side effects matter)
 - Recent logs, e.g. "skipped 2 logged meals", "weight down 8% in a month"
 
-## 4. AI triage
+## 4. Guided triage questions (no AI)
 
-Called from a Supabase Edge Function (`supabase/functions/triage`). The browser never sees the key.
+Plain code in the app, like a symptom-checker website: a few follow-up questions for each
+symptom chosen in step 2 (e.g. vomiting: how many times in the last day, keeping water down?),
+then fixed rules pick the urgency. No AI, no API key, no server call, so it also works offline.
 
-**Output (validated JSON):**
+**Output of `triage()` (saved as `symptom_checks.result`):**
 
 ```json
 {
-  "urgency": "emergency | vet_24h | call_vet | monitor",
-  "possible_causes": [{ "name": "...", "explanation": "plain language" }],
+  "urgency": "vet_24h | call_vet | monitor",
+  "reasons": ["plain-language reason for each rule that fired"],
+  "common_causes": [{ "name": "...", "explanation": "plain language" }],
   "watch_for": ["signs that would make this more urgent"],
   "vet_summary": "short summary to show or read to the vet"
 }
 ```
 
-**Rules for the prompt and the code:**
-- When unsure, pick the more urgent level.
-- Never say the pet doesn't need a vet.
-- The AI **cannot lower** an urgency already set by the red-flag check.
-- If the call fails or the output doesn't validate, show "Call your vet" — never a blank or a guess.
-- Load the `claude-api` skill in Claude Code when implementing, for current model IDs and SDK usage.
+**Rules for the code:**
+- When unsure, pick the more urgent level; when rules disagree, the most urgent wins.
+- Never say the pet doesn't need a vet (`monitor` means "watch closely and call your vet if…").
+- Nothing can **lower** an urgency already set by the red-flag check.
+- If no rule matches, the answer is "Call your vet" — never a blank or a guess.
+- Every rule has a unit test.
 
 ## Disclaimers
 
