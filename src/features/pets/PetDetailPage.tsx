@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import LoadError from '../../components/LoadError.tsx'
 import { useLoad } from '../../lib/useLoad.ts'
+import MedicationsSection from '../medications/MedicationsSection.tsx'
 import PetCareControls from '../logs/PetCareControls.tsx'
 import RecentActivity from '../logs/RecentActivity.tsx'
 import {
@@ -91,6 +92,10 @@ function PetDetails({ pet }: { pet: Pet }) {
           nameOf={nameOf}
           lastLogs={last.status === 'ready' ? last.data : null}
         />
+      </div>
+
+      <div className="mt-5">
+        <MedicationsSection petId={pet.id} />
       </div>
 
       <div className="mt-5">

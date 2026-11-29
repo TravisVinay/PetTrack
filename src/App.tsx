@@ -6,6 +6,7 @@ import SignInPage from './features/auth/SignInPage.tsx'
 import HouseholdGate from './features/household/HouseholdGate.tsx'
 import JoinHouseholdPage from './features/household/JoinHouseholdPage.tsx'
 import HealthPage from './features/health/HealthPage.tsx'
+import MedicationFormPage from './features/medications/MedicationFormPage.tsx'
 import PetDetailPage from './features/pets/PetDetailPage.tsx'
 import PetFormPage from './features/pets/PetFormPage.tsx'
 import PetsPage from './features/pets/PetsPage.tsx'
@@ -27,6 +28,14 @@ export default function App() {
               <Route path="pets/new" element={<PetFormPage />} />
               <Route path="pets/:petId" element={<PetDetailPage />} />
               <Route path="pets/:petId/edit" element={<PetFormPage />} />
+              <Route
+                path="pets/:petId/medications/new"
+                element={<MedicationFormPage />}
+              />
+              <Route
+                path="pets/:petId/medications/:medicationId/edit"
+                element={<MedicationFormPage />}
+              />
               <Route path="health" element={<HealthPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />

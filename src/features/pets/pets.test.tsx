@@ -23,6 +23,9 @@ vi.mock('./petsApi.ts', () => api)
 vi.mock('../household/useHouseholdChanges.ts', () => ({
   useHouseholdChanges: () => {},
 }))
+vi.mock('../medications/medicationsApi.ts', () => ({
+  listMedications: vi.fn(async () => []),
+}))
 vi.mock('../logs/logsApi.ts', () => ({
   listRecentLogs: vi.fn(async () => []),
   listLogsSince: vi.fn(async () => []),
