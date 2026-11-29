@@ -31,6 +31,16 @@ vi.mock('../pets/petsApi.ts', () => petsApi)
 vi.mock('../medications/medicationsApi.ts', () => ({
   listHouseholdMedications: async () => [],
 }))
+vi.mock('../appointments/appointmentsApi.ts', () => ({
+  listAppointments: async () => [],
+}))
+vi.mock('../clinic/clinicApi.ts', () => ({
+  getClinic: async () => ({
+    vet_clinic_name: null,
+    vet_clinic_phone: null,
+    vet_clinic_address: null,
+  }),
+}))
 vi.mock('../household/useHouseholdChanges.ts', () => ({
   useHouseholdChanges: () => {},
 }))
@@ -215,14 +225,17 @@ describe('Today', () => {
     expect(within(card('Rex')).getByText('1 left')).toBeInTheDocument()
   })
 
-  it('has slots for medications and appointments', async () => {
+  it('has sections for medications and the next vet visit', async () => {
     renderToday()
 
     expect(
       await screen.findByRole('heading', { name: 'Medications' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: 'Appointments' }),
+      screen.getByRole('heading', { name: 'Next vet visit' }),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText(/No upcoming vet visits/),
     ).toBeInTheDocument()
   })
 

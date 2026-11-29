@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import LoadError from '../../components/LoadError.tsx'
+import NextAppointment from '../appointments/NextAppointment.tsx'
 import { useLoad } from '../../lib/useLoad.ts'
 import { useHousehold } from '../household/householdContext.ts'
 import {
@@ -16,16 +17,6 @@ import {
 } from '../logs/useCareData.ts'
 import PetPhoto from '../pets/PetPhoto.tsx'
 import { listPets } from '../pets/petsApi.ts'
-
-/** A slot on Today for a feature that arrives in a later task. */
-function ComingSoon({ title, text }: { title: string; text: string }) {
-  return (
-    <section className="rounded-xl border border-dashed border-slate-300 p-3">
-      <h2 className="text-sm font-semibold text-slate-700">{title}</h2>
-      <p className="mt-1 text-sm text-slate-500">{text}</p>
-    </section>
-  )
-}
 
 export default function TodayPage() {
   const { household } = useHousehold()
@@ -143,10 +134,7 @@ export default function TodayPage() {
         {pets.status === 'ready' && pets.data.length > 0 && (
           <>
             <TodayMedications pets={pets.data} />
-            <ComingSoon
-              title="Appointments"
-              text="Your next vet visit will show here once appointments are added."
-            />
+            <NextAppointment pets={pets.data} />
           </>
         )}
       </div>

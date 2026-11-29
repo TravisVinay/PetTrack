@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router'
 import AppLayout from './components/AppLayout.tsx'
+import AppointmentFormPage from './features/appointments/AppointmentFormPage.tsx'
 import AuthProvider from './features/auth/AuthProvider.tsx'
 import RequireAuth from './features/auth/RequireAuth.tsx'
 import SignInPage from './features/auth/SignInPage.tsx'
@@ -37,6 +38,14 @@ export default function App() {
                 element={<MedicationFormPage />}
               />
               <Route path="health" element={<HealthPage />} />
+              <Route
+                path="health/appointments/new"
+                element={<AppointmentFormPage />}
+              />
+              <Route
+                path="health/appointments/:appointmentId/edit"
+                element={<AppointmentFormPage />}
+              />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

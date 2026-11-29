@@ -123,5 +123,33 @@ select results_eq(
   'medication and dose changes broadcast privately on the household channel'
 );
 
+-- ---------------------------------------------------------------------------
+-- Appointments are broadcast too
+-- ---------------------------------------------------------------------------
+reset role;
+delete from realtime.messages;
+
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","role":"authenticated"}', true);
+
+insert into public.appointments (id, pet_id, starts_at, reason)
+values ('0000000a-0000-0000-0000-0000000000d1', '0000000a-0000-0000-0000-000000000001',
+        '2026-12-01 15:30+00', 'Checkup');
+update public.appointments set notes = 'Bring stool sample'
+where id = '0000000a-0000-0000-0000-0000000000d1';
+delete from public.appointments where id = '0000000a-0000-0000-0000-0000000000d1';
+
+reset role;
+select results_eq(
+  $$ select topic, event, private, payload->>'operation'
+     from realtime.messages order by inserted_at, id $$,
+  $$ values
+     (current_setting('test.topic_a'), 'appointments', true, 'INSERT'),
+     (current_setting('test.topic_a'), 'appointments', true, 'UPDATE'),
+     (current_setting('test.topic_a'), 'appointments', true, 'DELETE') $$,
+  'appointment changes broadcast privately on the household channel'
+);
+
 select * from finish();
 rollback;

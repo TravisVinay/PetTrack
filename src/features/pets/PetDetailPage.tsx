@@ -96,6 +96,12 @@ function PetDetails({ pet }: { pet: Pet }) {
 
       <div className="mt-5">
         <MedicationsSection petId={pet.id} />
+        <Link
+          to={`/health/appointments/new?pet=${pet.id}`}
+          className="mt-2 flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700"
+        >
+          + Add a vet visit for {pet.name}
+        </Link>
       </div>
 
       <div className="mt-5">
