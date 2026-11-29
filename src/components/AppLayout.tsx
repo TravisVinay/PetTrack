@@ -1,8 +1,12 @@
 import { Outlet } from 'react-router'
 import QuickLogProvider from '../features/logs/QuickLogProvider.tsx'
+import { useSendPendingChecks } from '../features/triage/useSendPendingChecks.ts'
 import BottomNav from './BottomNav.tsx'
 
 export default function AppLayout() {
+  // Symptom checks saved while offline are sent once there's a connection.
+  useSendPendingChecks()
+
   return (
     <div className="mx-auto flex h-full max-w-md flex-col bg-white shadow-sm">
       <header className="flex items-center gap-2 bg-teal-700 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-white">

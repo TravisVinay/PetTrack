@@ -1,4 +1,5 @@
 import { errorMessage } from '../../lib/errorMessage.ts'
+import { readCache, removeCache, writeCache } from '../../lib/localCache.ts'
 import { useEffect, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router'
 import LoadingScreen from '../../components/LoadingScreen.tsx'
@@ -29,12 +30,22 @@ export default function HouseholdGate() {
   useEffect(() => {
     if (!userId) return
     let active = true
+    const cacheKey = `household:${userId}`
     fetchCurrentHousehold(userId).then(
       (current) => {
+        if (current) writeCache(cacheKey, current)
+        else removeCache(cacheKey)
         if (active) setLoaded({ key, current, error: null })
       },
       (e: unknown) => {
         if (!active) return
+        // With a bad connection, carry on with the household as last loaded
+        // here, so the app (and its emergency screen) still opens.
+        const cached = readCache<CurrentHousehold>(cacheKey)
+        if (cached) {
+          setLoaded({ key, current: cached, error: null })
+          return
+        }
         const error = errorMessage(e, 'Could not load your household.')
         setLoaded({ key, current: null, error })
       },

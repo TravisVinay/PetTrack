@@ -1,4 +1,5 @@
 import type { Tables } from '../../lib/database.types.ts'
+import { readCache, writeCache } from '../../lib/localCache.ts'
 import { supabase } from '../../lib/supabase.ts'
 import type { PetFields } from './petForm.ts'
 import { resizeImage } from './resizeImage.ts'
@@ -61,6 +62,16 @@ async function removePhoto(path: string | null) {
   await supabase.storage.from(BUCKET).remove([path])
 }
 
+/** Just enough about a pet for the emergency check when offline. */
+export type PetBasics = Pick<Pet, 'id' | 'name' | 'species'>
+
+const petsCacheKey = (householdId: string) => `pets:${householdId}`
+
+/** The household's pets as last loaded on this device, or null. */
+export function cachedPets(householdId: string): PetBasics[] | null {
+  return readCache<PetBasics[]>(petsCacheKey(householdId))
+}
+
 export async function listPets(householdId: string): Promise<Pet[]> {
   const { data, error } = await supabase
     .from('pets')
@@ -68,6 +79,10 @@ export async function listPets(householdId: string): Promise<Pet[]> {
     .eq('household_id', householdId)
     .order('name')
   if (error) throw error
+  writeCache(
+    petsCacheKey(householdId),
+    data.map(({ id, name, species }) => ({ id, name, species })),
+  )
   return withPhotoUrls(data)
 }
 

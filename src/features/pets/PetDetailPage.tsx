@@ -84,6 +84,13 @@ function PetDetails({ pet }: { pet: Pet }) {
         </div>
       </div>
 
+      <Link
+        to={`/health/check?pet=${pet.id}`}
+        className="mt-4 flex min-h-12 items-center justify-center rounded-lg border-2 border-red-700 px-4 font-semibold text-red-800"
+      >
+        Something’s wrong with {pet.name}?
+      </Link>
+
       <div className="mt-5">
         <h2 className="mb-2 text-sm font-semibold text-slate-700">Today</h2>
         <PetCareControls

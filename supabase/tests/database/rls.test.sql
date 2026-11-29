@@ -70,6 +70,24 @@ select lives_ok(
      values ('0000000a-0000-0000-0000-000000000001', '{}', 'emergency') $$,
   'a member can save a symptom check'
 );
+-- The emergency screen saves checks the way the app does it offline: with an
+-- id made on the phone and the time it was seen, and it may send one twice.
+select lives_ok(
+  $$ insert into public.symptom_checks
+       (id, pet_id, household_id, input, red_flags, result, urgency, created_at)
+     select '0000000a-0000-0000-0000-0000000000e1', '0000000a-0000-0000-0000-000000000001',
+            household_id, '{"flags":["seizure"],"toxins":[]}', '{seizure}', null,
+            'emergency', now() - interval '2 hours'
+     from public.pets where id = '0000000a-0000-0000-0000-000000000001' $$,
+  'a member can save an offline emergency check with its own id and time'
+);
+select throws_ok(
+  $$ insert into public.symptom_checks (id, pet_id, input, urgency)
+     values ('0000000a-0000-0000-0000-0000000000e1',
+             '0000000a-0000-0000-0000-000000000001', '{}', 'emergency') $$,
+  '23505', null,
+  'sending the same check again is refused as a duplicate (the app treats it as saved)'
+);
 
 reset role;
 select set_config('test.household_a',

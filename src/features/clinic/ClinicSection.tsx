@@ -28,16 +28,20 @@ const labelClass = 'block text-sm font-medium text-slate-700'
 export function CallClinicLink({
   clinic,
   className = '',
+  urgent = false,
 }: {
   clinic: Clinic
   className?: string
+  /** Red and larger, for the emergency screen. */
+  urgent?: boolean
 }) {
   const href = telHref(clinic.vet_clinic_phone)
   if (!href) return null
+  const tone = urgent ? 'min-h-14 bg-red-700 text-lg' : 'min-h-12 bg-teal-700'
   return (
     <a
       href={href}
-      className={`flex min-h-12 items-center justify-center rounded-lg bg-teal-700 px-4 py-2 text-center font-semibold break-words text-white ${className}`}
+      className={`flex items-center justify-center rounded-lg px-4 py-2 text-center font-semibold break-words text-white ${tone} ${className}`}
     >
       Call {clinic.vet_clinic_name || 'the clinic'} · {clinic.vet_clinic_phone}
     </a>
