@@ -104,7 +104,9 @@ export const FOLLOW_UPS = [
   {
     id: 'pee_amount',
     question: 'Is pee coming out each time it tries?',
-    symptoms: ['peeing_more', 'pee_blood'],
+    // Asked for straining to poop too: owners often can't tell which it is,
+    // and in cats it may be a blocked bladder (see impliedRedFlags).
+    symptoms: ['peeing_more', 'pee_blood', 'constipated'],
     options: [
       { value: 'yes', label: 'Yes, a normal amount' },
       { value: 'little', label: 'Only drops', redFlag: 'urinary_blockage' },

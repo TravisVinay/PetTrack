@@ -137,6 +137,17 @@ function appliesTo(
   return species === 'other' || !SPECIES.some((s) => s.value === species)
 }
 
+/**
+ * True unless we know the pet is none of these kinds. A missing, "other" or
+ * unrecognised species can't be ruled out, so species-specific dangers apply.
+ */
+export function mightBe(
+  species: string | null | undefined,
+  ...kinds: Species[]
+): boolean {
+  return species == null || appliesTo({ species: kinds }, species)
+}
+
 /** The red-flag questions to ask about a pet of this species, in order. */
 export function redFlagsFor(species: string): RedFlag[] {
   return RED_FLAGS.filter((flag) => appliesTo(flag, species))

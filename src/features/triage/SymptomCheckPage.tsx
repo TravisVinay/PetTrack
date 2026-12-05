@@ -104,7 +104,7 @@ export default function SymptomCheckPage() {
     // The form already routes red flags to the emergency screen; if the rules
     // still find one, go there too rather than show anything less urgent.
     if (result.urgency === 'emergency') {
-      goToEmergency(impliedRedFlags(answers), [])
+      goToEmergency(impliedRedFlags(answers, pet?.species), [])
       return
     }
     const row = triageCheck({
@@ -145,6 +145,7 @@ export default function SymptomCheckPage() {
           </p>
           <SymptomForm
             petName={pet?.name ?? null}
+            species={pet?.species ?? null}
             onEmergency={(implied) => goToEmergency(implied, [])}
             onSubmit={getAdvice}
           />

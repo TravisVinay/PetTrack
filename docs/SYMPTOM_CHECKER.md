@@ -86,5 +86,6 @@ Every result shows: *"This isn't a diagnosis. When in doubt, call your vet."*
 
 - Unit tests for every red-flag rule (task 015)
 - 15–20 written scenarios with the expected urgency, run against the triage function (task 021),
-  e.g. "male cat, straining in the litter box for 6 hours" → `emergency`
+  e.g. "male cat, straining in the litter box for 6 hours" → `emergency`. Results:
+  `docs/TRIAGE_EVALS.md`
 - Bonus: ask a vet or vet tech to review the scenarios and results

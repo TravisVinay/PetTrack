@@ -35,6 +35,10 @@ describe('followUpsFor', () => {
     ])
   })
 
+  it('asks whether pee is coming out when it strains to poop', () => {
+    expect(ids(answers({ symptoms: ['constipated'] }))).toEqual(['pee_amount'])
+  })
+
   it('asks about the last meal when eating changed, and standing when energy is very low', () => {
     expect(ids(answers({ eating: 'less' }))).toEqual(['last_meal'])
     expect(ids(answers({ eating: 'none' }))).toEqual(['last_meal'])

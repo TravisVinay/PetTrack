@@ -39,6 +39,7 @@ const dog = context()
 const cat = context({ name: 'Mia', species: 'cat', breed: null })
 const puppy = context({ age: '4 months', age_years: 0 })
 const senior = context({ age: '12 years', age_years: 12 })
+const rabbit = context({ name: 'Bun', species: 'rabbit', breed: null })
 
 type Case = [
   name: string,
@@ -71,6 +72,20 @@ const RULES: Case[] = [
     dog,
     'call_vet',
     /isn’t eating/,
+  ],
+  [
+    'a rabbit eating less, even if it ate today',
+    answers({ eating: 'less', followUps: { last_meal: 'today' } }),
+    rabbit,
+    'vet_24h',
+    /GI stasis/,
+  ],
+  [
+    'a small mammal not eating',
+    answers({ eating: 'none' }),
+    context({ name: 'Pip', species: 'small_mammal', breed: 'Guinea pig' }),
+    'vet_24h',
+    /GI stasis/,
   ],
   [
     'a puppy not eating',
@@ -211,11 +226,18 @@ const RULES: Case[] = [
     /has diarrhea/,
   ],
   [
-    'a cat straining to poop',
-    answers({ symptoms: ['constipated'] }),
+    'a cat straining to poop, peeing normally',
+    answers({ symptoms: ['constipated'], followUps: { pee_amount: 'yes' } }),
     cat,
     'vet_24h',
     /blocked bladder/,
+  ],
+  [
+    'a cat straining in the litter box, pee not confirmed',
+    answers({ symptoms: ['constipated'] }),
+    cat,
+    'emergency',
+    /can be an emergency/,
   ],
   [
     'a dog straining to poop',
@@ -534,7 +556,10 @@ describe('triage: staying cautious', () => {
   })
 
   it('treats an unknown species like a cat for cat-only dangers', () => {
-    const a = answers({ symptoms: ['constipated'] })
+    const a = answers({
+      symptoms: ['constipated'],
+      followUps: { pee_amount: 'yes' },
+    })
     expect(triage({ answers: a, context: null }).urgency).toBe('vet_24h')
     expect(triage({ answers: a, context: null, species: 'dog' }).urgency).toBe(
       'call_vet',
@@ -542,6 +567,27 @@ describe('triage: staying cautious', () => {
     expect(
       triage({ answers: a, context: context({ species: 'other' }) }).urgency,
     ).toBe('vet_24h')
+  })
+
+  it('treats an unknown species like a rabbit when it eats less', () => {
+    const a = answers({ eating: 'less', followUps: { last_meal: 'today' } })
+    expect(triage({ answers: a, context: null }).urgency).toBe('vet_24h')
+    expect(
+      triage({ answers: a, context: context({ species: 'other' }) }).urgency,
+    ).toBe('vet_24h')
+    expect(triage({ answers: a, context: dog }).urgency).toBe('monitor')
+  })
+
+  it('makes a cat straining in the litter box an emergency until pee is confirmed', () => {
+    const straining = answers({ symptoms: ['constipated'] })
+    for (const amount of [undefined, 'little', 'none']) {
+      const a = { ...straining, followUps: { pee_amount: amount } }
+      expect(triage({ answers: a, context: cat }).urgency).toBe('emergency')
+      expect(triage({ answers: a, context: null }).urgency).toBe('emergency')
+    }
+    expect(triage({ answers: straining, context: dog }).urgency).toBe(
+      'call_vet',
+    )
   })
 
   it('ignores follow-up answers for symptoms that were unticked', () => {

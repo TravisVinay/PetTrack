@@ -16,6 +16,7 @@
  */
 
 import { activeFollowUps, type FollowUpAnswers } from './followUps.ts'
+import { mightBe } from './redFlags.ts'
 import type { Urgency } from './symptomCheck.ts'
 import {
   describeAnswers,
@@ -63,6 +64,8 @@ type Facts = {
   has: (id: SymptomId) => boolean
   /** True for cats, and when the species is unknown (can't rule cats out). */
   catLike: boolean
+  /** Rabbits and small mammals (or unknown): not eating can mean GI stasis. */
+  stasisRisk: boolean
   young: boolean
   senior: boolean
   context: TriageContext | null
@@ -85,6 +88,13 @@ function problemFindings(x: Facts): Finding[] {
         f(
           'vet_24h',
           'Cats that stop eating for a day or more can develop a serious liver problem.',
+        ),
+      )
+    else if (x.stasisRisk)
+      out.push(
+        f(
+          'vet_24h',
+          'Rabbits and other small pets can get a dangerous gut slowdown (GI stasis) when they eat less.',
         ),
       )
     else if (none && x.young)
@@ -572,14 +582,15 @@ export function triage(input: {
     answers,
     fu: activeFollowUps(answers),
     has: (id) => answers.symptoms.includes(id),
-    catLike: species === null || species === 'cat' || species === 'other',
+    catLike: mightBe(species, 'cat'),
+    stasisRisk: mightBe(species, 'rabbit', 'small_mammal'),
     young: age !== null && age < YOUNG_YEARS,
     senior: age !== null && age >= SENIOR_YEARS,
     context,
   }
 
   const findings: Finding[] = []
-  if (impliedRedFlags(answers).length > 0)
+  if (impliedRedFlags(answers, species).length > 0)
     findings.push(
       f('emergency', 'Something you described can be an emergency.'),
     )

@@ -60,6 +60,25 @@ describe('impliedRedFlags', () => {
     ])
   })
 
+  it('treats a cat straining in the litter box as a possible blockage', () => {
+    const straining = answers({ symptoms: ['constipated'] })
+    expect(impliedRedFlags(straining, 'cat')).toEqual(['urinary_blockage'])
+    // Unknown species can't rule out a cat.
+    expect(impliedRedFlags(straining)).toEqual(['urinary_blockage'])
+    expect(impliedRedFlags(straining, 'other')).toEqual(['urinary_blockage'])
+    expect(impliedRedFlags(straining, 'dog')).toEqual([])
+    // ...unless the owner says pee is coming out normally.
+    expect(
+      impliedRedFlags(
+        answers({
+          symptoms: ['constipated'],
+          followUps: { pee_amount: 'yes' },
+        }),
+        'cat',
+      ),
+    ).toEqual([])
+  })
+
   it('lists each flag once', () => {
     expect(
       impliedRedFlags(answers({ symptoms: ['vomit_blood', 'stool_blood'] })),

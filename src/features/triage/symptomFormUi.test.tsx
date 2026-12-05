@@ -357,6 +357,30 @@ describe('red flags described in other words', () => {
 
     expect(screen.getByText(/blocked bladder/)).toBeInTheDocument()
   })
+
+  it('treats a cat straining to poop as a possible blocked bladder until pee is confirmed', async () => {
+    const user = await openForm('/health/check?pet=p2')
+    await user.click(screen.getByLabelText('Straining to poop'))
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Something you chose can be an emergency.',
+    )
+
+    await user.click(
+      screen.getByRole('radio', { name: 'Yes, a normal amount' }),
+    )
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    await user.click(screen.getByRole('radio', { name: 'Only drops' }))
+    await user.click(screen.getByRole('button', { name: 'Get help now' }))
+    expect(screen.getByText(/blocked bladder/)).toBeInTheDocument()
+  })
+
+  it('doesn’t treat a dog straining to poop as an emergency', async () => {
+    const user = await openForm('/health/check?pet=p1')
+    await user.click(screen.getByLabelText('Straining to poop'))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Get advice' })).toBeEnabled()
+  })
 })
 
 describe('the advice page on its own', () => {

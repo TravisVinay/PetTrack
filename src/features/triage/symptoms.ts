@@ -7,11 +7,12 @@
  */
 
 import {
+  activeFollowUps,
   describeFollowUps,
   followUpRedFlags,
   type FollowUpAnswers,
 } from './followUps.ts'
-import type { RedFlagId } from './redFlags.ts'
+import { mightBe, type RedFlagId } from './redFlags.ts'
 
 export const EATING = [
   { value: 'normal', label: 'Normal' },
@@ -217,14 +218,28 @@ export function validateAnswers(answers: SymptomAnswers): AnswerErrors {
  * Red flags that the step-2 answers amount to, e.g. "blood in the vomit" or
  * a follow-up answer like "can't stand". Any match goes to the emergency
  * screen, as if the flag had been ticked.
+ *
+ * `species` matters for one rule: a cat straining in the litter box may be
+ * blocked rather than constipated, so unless the owner says pee is coming
+ * out normally it counts as the urinary-blockage flag. A missing species
+ * can't rule out a cat.
  */
-export function impliedRedFlags(answers: SymptomAnswers): RedFlagId[] {
+export function impliedRedFlags(
+  answers: SymptomAnswers,
+  species?: string | null,
+): RedFlagId[] {
   const flags = new Set<RedFlagId>()
   for (const id of answers.symptoms) {
     const flag = ALL_SYMPTOMS.find((s) => s.id === id)?.redFlag
     if (flag) flags.add(flag)
   }
   for (const flag of followUpRedFlags(answers)) flags.add(flag)
+  if (
+    answers.symptoms.includes('constipated') &&
+    mightBe(species, 'cat') &&
+    activeFollowUps(answers).pee_amount !== 'yes'
+  )
+    flags.add('urinary_blockage')
   return [...flags]
 }
 

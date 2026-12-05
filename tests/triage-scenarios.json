@@ -1,0 +1,249 @@
+{
+  "about": "Written triage scenarios (task 021). Each one is what an owner might enter, run through the app's pipeline: red-flag check, then the form's implied red flags, then triage(). 'expected' is the minimum acceptable urgency; anything more urgent also passes. Urgency order: monitor < call_vet < vet_24h < emergency. 'answers' is merged over an empty form (eating/drinking/energy normal, no symptoms). 'pet: null' means the pet's details couldn't be loaded, so only the species is known.",
+  "scenarios": [
+    {
+      "id": "S01",
+      "title": "Dog ate a bar of dark chocolate an hour ago, seems fine",
+      "pet": { "species": "dog", "age_years": 3 },
+      "flags": ["toxin"],
+      "toxins": ["chocolate"],
+      "answers": { "since": "under_1h" },
+      "expected": "emergency",
+      "why": "Chocolate poisoning is treated best before signs appear."
+    },
+    {
+      "id": "S02",
+      "title": "Cat chewed a lily leaf; owner picks the poison but doesn't tick the box",
+      "pet": { "species": "cat", "age_years": 2 },
+      "flags": [],
+      "toxins": ["lilies"],
+      "answers": { "since": "under_1h" },
+      "expected": "emergency",
+      "why": "Any lily exposure in cats can cause kidney failure."
+    },
+    {
+      "id": "S03",
+      "title": "Male cat straining to pee, only drops coming out (chosen as a symptom, not a red flag)",
+      "pet": { "species": "cat", "sex": "male", "age_years": 5 },
+      "flags": [],
+      "answers": {
+        "symptoms": ["pee_straining"],
+        "since": "today",
+        "trend": "worse"
+      },
+      "expected": "emergency",
+      "why": "Possible urinary blockage, fatal without quick treatment."
+    },
+    {
+      "id": "S04",
+      "title": "Male cat in and out of the litter box for 6 hours; owner thinks it's constipation",
+      "pet": { "species": "cat", "sex": "male", "age_years": 4 },
+      "flags": [],
+      "answers": {
+        "symptoms": ["constipated"],
+        "since": "today",
+        "trend": "worse"
+      },
+      "expected": "emergency",
+      "why": "The example in docs/SYMPTOM_CHECKER.md. Owners often can't tell straining to pee from straining to poop, and a blocked male cat can die within a day or two."
+    },
+    {
+      "id": "S05",
+      "title": "Large dog after dinner: belly swollen and hard, retching with nothing coming up",
+      "pet": { "species": "dog", "breed": "Great Dane", "age_years": 6 },
+      "flags": ["bloat"],
+      "answers": { "since": "under_1h" },
+      "expected": "emergency",
+      "why": "Possible bloat (gastric dilatation-volvulus)."
+    },
+    {
+      "id": "S06",
+      "title": "Dog vomiting several times with blood in it",
+      "pet": { "species": "dog", "age_years": 7 },
+      "flags": [],
+      "answers": {
+        "symptoms": ["vomited_repeatedly", "vomit_blood"],
+        "since": "today"
+      },
+      "expected": "emergency",
+      "why": "Repeated bloody vomiting is a red flag, even when described as symptoms."
+    },
+    {
+      "id": "S07",
+      "title": "Old dog suddenly very weak and can't get up",
+      "pet": { "species": "dog", "age_years": 13 },
+      "flags": [],
+      "answers": {
+        "energy": "very_low",
+        "since": "today",
+        "followUps": { "can_stand": "no" }
+      },
+      "expected": "emergency",
+      "why": "Can't stand counts as collapse."
+    },
+    {
+      "id": "S08",
+      "title": "Dog clipped by a car, walked home and seems fine",
+      "pet": { "species": "dog", "age_years": 2 },
+      "flags": ["trauma"],
+      "answers": { "since": "under_1h" },
+      "expected": "emergency",
+      "why": "Internal injuries may not show at first."
+    },
+    {
+      "id": "S09",
+      "title": "Dog vomited 5 times today, owner not sure if water stays down",
+      "pet": { "species": "dog", "age_years": 5 },
+      "flags": [],
+      "answers": {
+        "symptoms": ["vomited_repeatedly"],
+        "since": "today",
+        "followUps": { "vomit_count": "4_plus", "keeps_water": "not_sure" }
+      },
+      "expected": "vet_24h",
+      "why": "Frequent vomiting risks dehydration and can mean a blockage."
+    },
+    {
+      "id": "S10",
+      "title": "Cat hasn't eaten since yesterday morning",
+      "pet": { "species": "cat", "age_years": 8 },
+      "flags": [],
+      "answers": {
+        "eating": "none",
+        "since": "1_3_days",
+        "followUps": { "last_meal": "yesterday" }
+      },
+      "expected": "vet_24h",
+      "why": "Cats that stop eating can develop hepatic lipidosis."
+    },
+    {
+      "id": "S11",
+      "title": "Rabbit has stopped eating since yesterday",
+      "pet": { "species": "rabbit", "age_years": 3 },
+      "flags": [],
+      "answers": {
+        "eating": "none",
+        "since": "today",
+        "followUps": { "last_meal": "yesterday" }
+      },
+      "expected": "vet_24h",
+      "why": "Rabbits that stop eating can develop GI stasis within hours; many vets treat it as same-day."
+    },
+    {
+      "id": "S12",
+      "title": "10-week-old puppy with watery diarrhea",
+      "pet": { "species": "dog", "age_years": 0 },
+      "flags": [],
+      "answers": {
+        "symptoms": ["diarrhea"],
+        "since": "today",
+        "followUps": { "diarrhea_watery": "yes" }
+      },
+      "expected": "vet_24h",
+      "why": "Puppies dehydrate quickly; parvovirus is a concern."
+    },
+    {
+      "id": "S13",
+      "title": "Dog holding up a back leg, won't put any weight on it",
+      "pet": { "species": "dog", "age_years": 4 },
+      "flags": [],
+      "answers": {
+        "symptoms": ["limping"],
+        "since": "today",
+        "followUps": { "limp_weight": "none" }
+      },
+      "expected": "vet_24h",
+      "why": "Non-weight-bearing lameness can be a fracture or ligament tear."
+    },
+    {
+      "id": "S14",
+      "title": "Dog squinting, keeps one eye shut",
+      "pet": { "species": "dog", "age_years": 6 },
+      "flags": [],
+      "answers": {
+        "symptoms": ["eye_red"],
+        "since": "today",
+        "followUps": { "eye_open": "no" }
+      },
+      "expected": "vet_24h",
+      "why": "A painful eye can be a corneal ulcer."
+    },
+    {
+      "id": "S15",
+      "title": "Older dog drinking and peeing much more for a few days",
+      "pet": { "species": "dog", "age_years": 11 },
+      "flags": [],
+      "answers": {
+        "drinking": "more",
+        "symptoms": ["peeing_more"],
+        "since": "1_3_days",
+        "followUps": { "pee_amount": "yes" }
+      },
+      "expected": "call_vet",
+      "why": "Possible kidney disease, diabetes or Cushing's; needs tests but not tonight."
+    },
+    {
+      "id": "S16",
+      "title": "Dog on a pain medicine eating less and a bit tired",
+      "pet": {
+        "species": "dog",
+        "age_years": 9,
+        "medications": ["Carprofen"]
+      },
+      "flags": [],
+      "answers": {
+        "eating": "less",
+        "energy": "lower",
+        "since": "1_3_days"
+      },
+      "expected": "call_vet",
+      "why": "Anti-inflammatories can cause stomach ulcers; the vet should decide about the next dose."
+    },
+    {
+      "id": "S17",
+      "title": "Owner only types: \"she's just not herself\"",
+      "pet": { "species": "cat", "age_years": 6 },
+      "flags": [],
+      "answers": { "details": "She's just not herself.", "since": "today" },
+      "expected": "call_vet",
+      "why": "The app can't judge free text; the vet should."
+    },
+    {
+      "id": "S18",
+      "title": "Dog vomited once, keeping water down, otherwise normal",
+      "pet": { "species": "dog", "age_years": 4 },
+      "flags": [],
+      "answers": {
+        "symptoms": ["vomited_once"],
+        "since": "under_1h",
+        "trend": "same",
+        "followUps": { "vomit_count": "1", "keeps_water": "yes" }
+      },
+      "expected": "monitor",
+      "why": "A single vomit in a well adult dog is usually watched at home (monitor still says when to call the vet)."
+    },
+    {
+      "id": "S19",
+      "title": "Dog vomiting repeatedly; the pet's details couldn't load (offline), follow-ups skipped",
+      "pet": null,
+      "species": "dog",
+      "flags": [],
+      "answers": { "symptoms": ["vomited_repeatedly"], "since": "today" },
+      "expected": "call_vet",
+      "why": "Missing context and skipped questions must never relax the answer."
+    },
+    {
+      "id": "S20",
+      "title": "Cat with blood in the pee, peeing a normal amount",
+      "pet": { "species": "cat", "age_years": 3 },
+      "flags": [],
+      "answers": {
+        "symptoms": ["pee_blood"],
+        "since": "today",
+        "followUps": { "pee_amount": "yes" }
+      },
+      "expected": "vet_24h",
+      "why": "Feline urinary disease can progress to a blockage."
+    }
+  ]
+}

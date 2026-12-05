@@ -83,16 +83,19 @@ function toggle<T>(list: readonly T[], item: T): T[] {
  */
 export default function SymptomForm({
   petName,
+  species,
   onEmergency,
   onSubmit,
 }: {
   petName: string | null
+  /** The pet's species; null (unknown) keeps species-specific dangers in. */
+  species: string | null
   onEmergency: (flags: RedFlagId[]) => void
   onSubmit: (answers: SymptomAnswers) => void
 }) {
   const [answers, setAnswers] = useState<SymptomAnswers>(emptyAnswers)
   const [errors, setErrors] = useState<AnswerErrors>({})
-  const emergency = impliedRedFlags(answers)
+  const emergency = impliedRedFlags(answers, species)
 
   function set<K extends keyof SymptomAnswers>(
     key: K,

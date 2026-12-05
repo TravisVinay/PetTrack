@@ -4,6 +4,7 @@ import {
   RED_FLAGS,
   TOXINS,
   checkRedFlags,
+  mightBe,
   redFlagsFor,
   toxinsFor,
   type RedFlagId,
@@ -119,6 +120,14 @@ describe('checkRedFlags', () => {
 })
 
 describe('species-specific rules', () => {
+  it('only rules a species out when it is known', () => {
+    expect(mightBe('cat', 'cat')).toBe(true)
+    expect(mightBe('dog', 'cat')).toBe(false)
+    expect(mightBe('small_mammal', 'rabbit', 'small_mammal')).toBe(true)
+    for (const unknown of [null, undefined, 'other', 'ferret'])
+      expect(mightBe(unknown, 'cat')).toBe(true)
+  })
+
   it('asks about bloat for dogs, not cats', () => {
     expect(ids(redFlagsFor('dog'))).toContain('bloat')
     expect(ids(redFlagsFor('cat'))).not.toContain('bloat')
