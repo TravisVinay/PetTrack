@@ -5,12 +5,9 @@ import LoadingScreen from '../../components/LoadingScreen.tsx'
 import { supabase } from '../../lib/supabase.ts'
 import { safeNextPath } from '../household/invites.ts'
 import { useAuth } from './authContext.ts'
+import { inputClass } from '../../components/formStyles.ts'
 
 type Mode = 'sign-in' | 'sign-up'
-
-const inputClass =
-  'mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base ' +
-  'focus:border-teal-600 focus:ring-2 focus:ring-teal-600/30 focus:outline-none'
 
 export default function SignInPage() {
   const { loading, session } = useAuth()

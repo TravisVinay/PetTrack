@@ -18,11 +18,8 @@ import {
   type ClinicFormValues,
 } from './clinic.ts'
 import { getClinic, updateClinic } from './clinicApi.ts'
-
-const inputClass =
-  'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base ' +
-  'focus:border-teal-600 focus:ring-2 focus:ring-teal-600/30 focus:outline-none'
-const labelClass = 'block text-sm font-medium text-slate-700'
+import { inputClass, labelClass } from '../../components/formStyles.ts'
+import { useFocusInvalid } from '../../lib/useFocusInvalid.ts'
 
 /** A big tap-to-call button for the clinic, or nothing without a usable number. */
 export function CallClinicLink({
@@ -102,11 +99,16 @@ function ClinicForm({
         }
       : {}
 
+  const [formRef, focusInvalid] = useFocusInvalid()
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const found = validateClinicForm(values)
     setErrors(found)
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0) {
+      focusInvalid()
+      return
+    }
     setBusy(true)
     setSubmitError(null)
     try {
@@ -119,7 +121,12 @@ function ClinicForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-3">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate
+      className="space-y-3"
+    >
       {(
         [
           [

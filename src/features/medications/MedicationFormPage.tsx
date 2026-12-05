@@ -27,20 +27,9 @@ import {
   getMedication,
   updateMedication,
 } from './medicationsApi.ts'
-
-const inputClass =
-  'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base ' +
-  'focus:border-teal-600 focus:ring-2 focus:ring-teal-600/30 focus:outline-none'
-const labelClass = 'block text-sm font-medium text-slate-700'
-
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) return null
-  return (
-    <p id={id} className="mt-1 text-sm text-red-700">
-      {message}
-    </p>
-  )
-}
+import FieldError from '../../components/FieldError.tsx'
+import { inputClass, labelClass } from '../../components/formStyles.ts'
+import { useFocusInvalid } from '../../lib/useFocusInvalid.ts'
 
 const TIME_LABELS: Record<HowOften, string[]> = {
   once_daily: ['Time'],
@@ -89,11 +78,16 @@ function MedicationForm({
     }
   }
 
+  const [formRef, focusInvalid] = useFocusInvalid()
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const found = validateMedicationForm(values)
     setErrors(found)
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0) {
+      focusInvalid()
+      return
+    }
     const fields = toMedicationFields(values)
     void run(async () => {
       if (med) await updateMedication(med.id, fields)
@@ -108,7 +102,12 @@ function MedicationForm({
       : {}
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate
+      className="mt-4 space-y-4"
+    >
       <div>
         <label className={labelClass}>
           Medication

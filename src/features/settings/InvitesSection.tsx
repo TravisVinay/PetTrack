@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import LoadError from '../../components/LoadError.tsx'
 import { errorMessage } from '../../lib/errorMessage.ts'
 import { useLoad } from '../../lib/useLoad.ts'
 import { useHousehold } from '../household/householdContext.ts'
@@ -119,9 +120,9 @@ function OwnerInvites() {
       {fresh && <NewLink invite={fresh} householdName={household.name} />}
 
       {invites.status === 'error' && (
-        <p role="alert" className="mt-3 text-sm text-red-700">
-          {invites.error}
-        </p>
+        <div className="mt-3">
+          <LoadError message={invites.error} onRetry={invites.reload} />
+        </div>
       )}
       {active.length > 0 && (
         <div className="mt-4">
@@ -205,6 +206,9 @@ function NewLink({
         >
           {copied ? 'Copied' : 'Copy link'}
         </button>
+        <span role="status" className="sr-only">
+          {copied ? 'Link copied' : ''}
+        </span>
         {canShare && (
           <button
             type="button"

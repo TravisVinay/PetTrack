@@ -7,10 +7,8 @@ import { useAuth } from '../auth/authContext.ts'
 import { DISPLAY_NAME_MAX, validateHouseholdForm } from './householdForm.ts'
 import { describeExpiry, inviteProblem } from './invites.ts'
 import { getInvitePreview, joinHousehold } from './invitesApi.ts'
-
-const inputClass =
-  'mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base ' +
-  'focus:border-teal-600 focus:ring-2 focus:ring-teal-600/30 focus:outline-none'
+import { inputClass } from '../../components/formStyles.ts'
+import { useFocusInvalid } from '../../lib/useFocusInvalid.ts'
 
 /** /join/:code — shows which household an invite is for and joins it. */
 export default function JoinHouseholdPage() {
@@ -22,6 +20,7 @@ export default function JoinHouseholdPage() {
   const [nameError, setNameError] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [formRef, focusInvalid] = useFocusInvalid()
 
   if (preview.status === 'loading') return <LoadingScreen />
 
@@ -31,7 +30,10 @@ export default function JoinHouseholdPage() {
     const found = validateHouseholdForm({ householdName: 'x', displayName })
     setNameError(found.displayName ?? null)
     setSubmitError(null)
-    if (found.displayName) return
+    if (found.displayName) {
+      focusInvalid()
+      return
+    }
 
     setBusy(true)
     try {
@@ -111,7 +113,12 @@ export default function JoinHouseholdPage() {
             {describeExpiry(expiresAt, new Date())}.
           </p>
 
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+          <form
+            ref={formRef}
+            onSubmit={handleSubmit}
+            noValidate
+            className="mt-6 space-y-4"
+          >
             <div>
               <label className="block text-sm font-medium text-slate-700">
                 Your name

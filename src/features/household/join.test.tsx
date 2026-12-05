@@ -308,6 +308,27 @@ describe('invite links in Settings', () => {
     )
     expect(await screen.findByText('Active links')).toBeInTheDocument()
     expect(screen.getByText('Expires in 6 days')).toBeInTheDocument()
+
+    const writeText = vi.fn(async () => {})
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Copy link' }))
+    expect(writeText).toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument()
+    expect(screen.getByText('Link copied')).toBeInTheDocument()
+  })
+
+  it('offers a retry when the links fail to load', async () => {
+    api.listInvites
+      .mockRejectedValueOnce(new Error('Network down'))
+      .mockResolvedValue([invite])
+    renderSettings(owner)
+
+    expect(await screen.findByText(/Network down/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('Active links')).toBeInTheDocument()
   })
 
   it('can make a link for several people', async () => {

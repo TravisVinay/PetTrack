@@ -222,7 +222,7 @@ export default function TriageResultPage() {
         <h1 className="text-2xl font-bold">{banner.title}</h1>
         <p className="mt-1">{banner.text(petName)}</p>
         {check && (
-          <p className="mt-2 text-sm opacity-80">
+          <p className="mt-2 text-sm">
             Checked{' '}
             {formatLogTime(check.created_at, new Date()).replace(
               /^(Today|Yesterday|Just now)/,

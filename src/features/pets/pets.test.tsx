@@ -153,6 +153,8 @@ describe('adding a pet', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Add pet' }))
     expect(screen.getByText("Enter your pet's name.")).toBeInTheDocument()
+    // Takes the owner to the first problem, which may be off-screen.
+    expect(screen.getByLabelText('Name')).toHaveFocus()
     expect(api.createPet).not.toHaveBeenCalled()
 
     await userEvent.type(screen.getByLabelText('Name'), 'Rex')

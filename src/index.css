@@ -9,3 +9,9 @@ body,
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
+
+/* Headings and main get focus on page changes (AppLayout); no ring for that. */
+main:focus,
+main h1[tabindex='-1']:focus {
+  outline: none;
+}

@@ -8,10 +8,8 @@ import {
   validateHouseholdForm,
   type HouseholdFormErrors,
 } from './householdForm.ts'
-
-const inputClass =
-  'mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base ' +
-  'focus:border-teal-600 focus:ring-2 focus:ring-teal-600/30 focus:outline-none'
+import { inputClass } from '../../components/formStyles.ts'
+import { useFocusInvalid } from '../../lib/useFocusInvalid.ts'
 
 type Props = {
   onCreated: (current: CurrentHousehold) => void
@@ -25,12 +23,17 @@ export default function CreateHouseholdPage({ onCreated }: Props) {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
+  const [formRef, focusInvalid] = useFocusInvalid()
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const found = validateHouseholdForm({ householdName, displayName })
     setErrors(found)
     setSubmitError(null)
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0) {
+      focusInvalid()
+      return
+    }
 
     setBusy(true)
     try {
@@ -53,7 +56,12 @@ export default function CreateHouseholdPage({ onCreated }: Props) {
         instead.
       </p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        noValidate
+        className="mt-6 space-y-4"
+      >
         <div>
           <label className="block text-sm font-medium text-slate-700">
             Household name

@@ -44,7 +44,9 @@ export default function MembersSection() {
       <h2 className="text-sm font-semibold text-slate-700">Members</h2>
 
       {members.status === 'loading' && (
-        <p className="mt-2 text-sm text-slate-500">Loading…</p>
+        <p role="status" className="mt-2 text-sm text-slate-500">
+          Loading…
+        </p>
       )}
       {members.status === 'error' && (
         <div className="mt-2">

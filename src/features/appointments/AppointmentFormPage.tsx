@@ -25,20 +25,9 @@ import {
   getAppointment,
   updateAppointment,
 } from './appointmentsApi.ts'
-
-const inputClass =
-  'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base ' +
-  'focus:border-teal-600 focus:ring-2 focus:ring-teal-600/30 focus:outline-none'
-const labelClass = 'block text-sm font-medium text-slate-700'
-
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) return null
-  return (
-    <p id={id} className="mt-1 text-sm text-red-700">
-      {message}
-    </p>
-  )
-}
+import FieldError from '../../components/FieldError.tsx'
+import { inputClass, labelClass } from '../../components/formStyles.ts'
+import { useFocusInvalid } from '../../lib/useFocusInvalid.ts'
 
 function AppointmentForm({
   pets,
@@ -76,11 +65,16 @@ function AppointmentForm({
     }
   }
 
+  const [formRef, focusInvalid] = useFocusInvalid()
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const found = validateAppointmentForm(values)
     setErrors(found)
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0) {
+      focusInvalid()
+      return
+    }
     const fields = toAppointmentFields(values)
     void run(async () => {
       if (appointment) await updateAppointment(appointment.id, fields)
@@ -95,7 +89,12 @@ function AppointmentForm({
   const petName = pets.find((p) => p.id === values.petId)?.name
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate
+      className="mt-4 space-y-4"
+    >
       {appointment ? (
         <p className="text-slate-700">
           For{' '}
