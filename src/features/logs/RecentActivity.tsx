@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import LoadError from '../../components/LoadError.tsx'
 import { useLoad } from '../../lib/useLoad.ts'
 import { formatLogTime, logTitle } from './careLogs.ts'
@@ -71,6 +72,15 @@ export default function RecentActivity({ petId, nameOf }: Props) {
             )
           })}
         </ul>
+      )}
+
+      {logs.status === 'ready' && logs.data.length > 0 && (
+        <Link
+          to={`/pets/${petId}/history`}
+          className="mt-1 flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700"
+        >
+          See full history
+        </Link>
       )}
     </div>
   )

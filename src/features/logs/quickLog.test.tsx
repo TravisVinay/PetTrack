@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthState } from '../auth/authContext.ts'
 import type { CurrentHousehold } from '../household/householdApi.ts'
@@ -88,9 +89,11 @@ function renderCare(pet: CarePet = rex) {
   return render(
     <AuthContext.Provider value={auth}>
       <HouseholdContext.Provider value={household}>
-        <QuickLogProvider>
-          <Harness pet={pet} />
-        </QuickLogProvider>
+        <MemoryRouter>
+          <QuickLogProvider>
+            <Harness pet={pet} />
+          </QuickLogProvider>
+        </MemoryRouter>
       </HouseholdContext.Provider>
     </AuthContext.Provider>,
   )

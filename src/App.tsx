@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import AppLayout from './components/AppLayout.tsx'
 import AppointmentFormPage from './features/appointments/AppointmentFormPage.tsx'
 import AuthProvider from './features/auth/AuthProvider.tsx'
+import CareHistoryPage from './features/logs/CareHistoryPage.tsx'
 import RequireAuth from './features/auth/RequireAuth.tsx'
 import SignInPage from './features/auth/SignInPage.tsx'
 import HouseholdGate from './features/household/HouseholdGate.tsx'
@@ -32,6 +33,7 @@ export default function App() {
               <Route path="pets/new" element={<PetFormPage />} />
               <Route path="pets/:petId" element={<PetDetailPage />} />
               <Route path="pets/:petId/edit" element={<PetFormPage />} />
+              <Route path="pets/:petId/history" element={<CareHistoryPage />} />
               <Route
                 path="pets/:petId/medications/new"
                 element={<MedicationFormPage />}

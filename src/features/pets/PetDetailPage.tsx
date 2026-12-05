@@ -5,6 +5,7 @@ import LoadError from '../../components/LoadError.tsx'
 import { useLoad } from '../../lib/useLoad.ts'
 import MedicationsSection from '../medications/MedicationsSection.tsx'
 import CheckHistory from '../triage/CheckHistory.tsx'
+import WeightSection from '../weights/WeightSection.tsx'
 import PetCareControls from '../logs/PetCareControls.tsx'
 import RecentActivity from '../logs/RecentActivity.tsx'
 import {
@@ -35,7 +36,7 @@ function BackLink() {
   )
 }
 
-function PetDetails({ pet }: { pet: Pet }) {
+function PetDetails({ pet, onChanged }: { pet: Pet; onChanged: () => void }) {
   const navigate = useNavigate()
   const today = useTodaysLogs()
   const last = useLastLogs()
@@ -114,6 +115,10 @@ function PetDetails({ pet }: { pet: Pet }) {
 
       <div className="mt-5">
         <CheckHistory petId={pet.id} />
+      </div>
+
+      <div className="mt-5">
+        <WeightSection pet={pet} onChanged={onChanged} />
       </div>
 
       <div className="mt-5">
@@ -215,7 +220,9 @@ export default function PetDetailPage() {
           This pet doesn't exist or has been removed.
         </p>
       )}
-      {pet.status === 'ready' && pet.data && <PetDetails pet={pet.data} />}
+      {pet.status === 'ready' && pet.data && (
+        <PetDetails pet={pet.data} onChanged={pet.reload} />
+      )}
     </section>
   )
 }

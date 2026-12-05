@@ -3,6 +3,7 @@ import { readCache, writeCache } from '../../lib/localCache.ts'
 import { supabase } from '../../lib/supabase.ts'
 import type { PetFields } from './petForm.ts'
 import { resizeImage } from './resizeImage.ts'
+import { recordWeight } from '../weights/weightsApi.ts'
 
 const BUCKET = 'pet-photos'
 const SIGNED_URL_SECONDS = 60 * 60
@@ -113,7 +114,28 @@ export async function createPet(
     await removePhoto(photoPath)
     throw error
   }
+  if (fields.weight_kg !== null)
+    await recordWeightQuietly(
+      { id, household_id: householdId },
+      fields.weight_kg,
+    )
   return id
+}
+
+/**
+ * A weight typed into the pet form also becomes a weigh-in, so the weight
+ * chart matches the profile. The pet itself is already saved, so a failure
+ * here only costs a chart point and isn't reported as a failed save.
+ */
+async function recordWeightQuietly(
+  pet: { id: string; household_id: string },
+  weightKg: number,
+) {
+  try {
+    await recordWeight(pet, weightKg)
+  } catch {
+    // Keep going: see above.
+  }
 }
 
 export async function updatePet(
@@ -137,6 +159,8 @@ export async function updatePet(
     throw error
   }
   if (photoPath !== pet.photo_path) await removePhoto(pet.photo_path)
+  if (fields.weight_kg !== null && fields.weight_kg !== pet.weight_kg)
+    await recordWeightQuietly(pet, fields.weight_kg)
 }
 
 export async function deletePet(pet: Tables<'pets'>): Promise<void> {
