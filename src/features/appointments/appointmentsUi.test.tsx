@@ -11,6 +11,7 @@ import type { Pet } from '../pets/petsApi.ts'
 import type { Appointment } from './appointments.ts'
 import AppointmentFormPage from './AppointmentFormPage.tsx'
 import NextAppointment from './NextAppointment.tsx'
+import { useAppointments } from './useAppointments.ts'
 
 const db = vi.hoisted(() => ({
   appointments: [] as Appointment[],
@@ -69,6 +70,12 @@ function appt(overrides: Partial<Appointment>): Appointment {
   }
 }
 
+/** NextAppointment as the Today page uses it, with the shared load. */
+function NextOnToday() {
+  const appointments = useAppointments()
+  return <NextAppointment pets={[rex, mia]} appointments={appointments} />
+}
+
 function renderAt(path: string) {
   return render(
     <HouseholdContext.Provider value={household}>
@@ -84,10 +91,7 @@ function renderAt(path: string) {
               path="health/appointments/:appointmentId/edit"
               element={<AppointmentFormPage />}
             />
-            <Route
-              path="today"
-              element={<NextAppointment pets={[rex, mia]} />}
-            />
+            <Route path="today" element={<NextOnToday />} />
           </Routes>
         </QuickLogProvider>
       </MemoryRouter>

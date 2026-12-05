@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthState } from '../auth/authContext.ts'
 import type { CurrentHousehold } from '../household/householdApi.ts'
 import { HouseholdContext } from '../household/householdContext.ts'
@@ -13,6 +13,8 @@ import TodayPage from './TodayPage.tsx'
 const db = vi.hoisted(() => ({
   logs: [] as CareLog[],
   last: [] as LastLog[],
+  meds: [] as unknown[],
+  visits: [] as unknown[],
   nextId: 1,
 }))
 
@@ -29,10 +31,10 @@ const petsApi = vi.hoisted(() => ({ listPets: vi.fn() }))
 vi.mock('../logs/logsApi.ts', () => logsApi)
 vi.mock('../pets/petsApi.ts', () => petsApi)
 vi.mock('../medications/medicationsApi.ts', () => ({
-  listHouseholdMedications: async () => [],
+  listHouseholdMedications: async () => db.meds,
 }))
 vi.mock('../appointments/appointmentsApi.ts', () => ({
-  listAppointments: async () => [],
+  listAppointments: async () => db.visits,
 }))
 vi.mock('../clinic/clinicApi.ts', () => ({
   getClinic: async () => ({
@@ -131,6 +133,8 @@ beforeEach(() => {
   vi.clearAllMocks()
   db.logs = []
   db.last = []
+  db.meds = []
+  db.visits = []
   db.nextId = 1
   petsApi.listPets.mockResolvedValue([mia, rex])
   logsApi.listLogsSince.mockImplementation(async () => db.logs)
@@ -239,6 +243,12 @@ describe('Today', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows no reminders when nothing needs doing', async () => {
+    renderToday()
+    await screen.findByText('0 of 5 feedings done today')
+    expect(screen.queryByRole('heading', { name: 'Reminders' })).toBeNull()
+  })
+
   it('leaves out the summary when no pet has a feeding schedule', async () => {
     petsApi.listPets.mockResolvedValue([pet({ feedings: [] })])
     renderToday()
@@ -260,5 +270,70 @@ describe('Today', () => {
     expect(
       screen.queryByRole('heading', { name: 'Medications' }),
     ).not.toBeInTheDocument()
+  })
+})
+
+describe('Today reminders', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    // Saturday 5 December 2026, 10 AM local time.
+    vi.setSystemTime(new Date(2026, 11, 5, 10))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('lists an overdue dose, tomorrow’s visit and a bath that’s overdue, with links', async () => {
+    db.meds = [
+      {
+        id: 'm1',
+        household_id: 'h1',
+        pet_id: 'p2',
+        name: 'Apoquel',
+        dose: null,
+        frequency: 'daily',
+        interval_days: null,
+        times_of_day: ['08:00:00'],
+        start_date: '2026-12-01',
+        end_date: null,
+        active: true,
+        notes: null,
+        created_at: '2026-12-01T00:00:00Z',
+        doses: [],
+      },
+    ]
+    db.visits = [
+      {
+        id: 'a1',
+        household_id: 'h1',
+        pet_id: 'p1',
+        starts_at: new Date(2026, 11, 6, 9, 30).toISOString(),
+        reason: 'Vaccines',
+        clinic: null,
+        notes: null,
+        created_at: '2026-11-01T00:00:00Z',
+      },
+    ]
+    db.last = [
+      {
+        pet_id: 'p1',
+        type: 'bath',
+        logged_at: new Date(2026, 9, 20, 12).toISOString(),
+      },
+    ]
+    renderToday()
+
+    const box = within(
+      (await screen.findByRole('heading', { name: 'Reminders' })).closest(
+        'section',
+      )!,
+    )
+    const links = await box.findAllByRole('link')
+    expect(links.map((l) => l.textContent)).toEqual([
+      expect.stringMatching(/Mia: Apoquel was due at 8:00/),
+      expect.stringMatching(/Tomorrow, 9:30.*Rex’s vet visit \(Vaccines\)/),
+      expect.stringMatching(/Rex: no bath in 46 days/),
+    ])
+    expect(links[0]).toHaveAttribute('href', '#today-meds')
+    expect(links[1]).toHaveAttribute('href', '/health/appointments/a1/edit')
+    expect(links[2]).toHaveAttribute('href', '/pets/p1')
   })
 })

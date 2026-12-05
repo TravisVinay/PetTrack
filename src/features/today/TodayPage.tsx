@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import LoadError from '../../components/LoadError.tsx'
 import NextAppointment from '../appointments/NextAppointment.tsx'
+import { useAppointments } from '../appointments/useAppointments.ts'
 import { useLoad } from '../../lib/useLoad.ts'
 import { useHousehold } from '../household/householdContext.ts'
 import {
@@ -10,6 +11,9 @@ import {
 } from '../logs/careRoutine.ts'
 import PetCareControls from '../logs/PetCareControls.tsx'
 import TodayMedications from '../medications/TodayMedications.tsx'
+import { useHouseholdMedications } from '../medications/useHouseholdMedications.ts'
+import Reminders from '../reminders/Reminders.tsx'
+import { reminders } from '../reminders/reminders.ts'
 import {
   useLastLogs,
   useMemberName,
@@ -24,6 +28,8 @@ export default function TodayPage() {
   const today = useTodaysLogs()
   const last = useLastLogs()
   const nameOf = useMemberName()
+  const meds = useHouseholdMedications()
+  const appointments = useAppointments()
   const now = new Date()
 
   const todaysLogs = today.status === 'ready' ? today.data : null
@@ -31,6 +37,17 @@ export default function TodayPage() {
     pets.status === 'ready' && todaysLogs
       ? progressText(feedingProgress(pets.data, todaysLogs, now))
       : null
+  const reminderList =
+    pets.status === 'ready'
+      ? reminders({
+          pets: pets.data,
+          medications: meds.status === 'ready' ? meds.data : null,
+          appointments:
+            appointments.status === 'ready' ? appointments.data : null,
+          lastLogs: last.status === 'ready' ? last.data : null,
+          now,
+        })
+      : []
 
   return (
     <section>
@@ -50,6 +67,7 @@ export default function TodayPage() {
           {summary}
         </p>
       )}
+      <Reminders items={reminderList} />
 
       <div className="mt-4 space-y-3">
         {pets.status === 'loading' && (
@@ -133,8 +151,8 @@ export default function TodayPage() {
 
         {pets.status === 'ready' && pets.data.length > 0 && (
           <>
-            <TodayMedications pets={pets.data} />
-            <NextAppointment pets={pets.data} />
+            <TodayMedications pets={pets.data} meds={meds} />
+            <NextAppointment pets={pets.data} appointments={appointments} />
           </>
         )}
       </div>

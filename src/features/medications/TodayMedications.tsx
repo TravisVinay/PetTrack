@@ -2,15 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import LoadError from '../../components/LoadError.tsx'
 import { errorMessage } from '../../lib/errorMessage.ts'
-import { useLoad } from '../../lib/useLoad.ts'
-import { useHousehold } from '../household/householdContext.ts'
+import type { LoadState } from '../../lib/useLoad.ts'
 import { UNDO_MS, formatClock } from '../logs/careLogs.ts'
-import { useQuickLog } from '../logs/quickLogContext.ts'
 import { useMemberName } from '../logs/useCareData.ts'
 import {
   deleteDose,
   giveDose,
-  listHouseholdMedications,
   type GivenDose,
   type MedicationWithDoses,
 } from './medicationsApi.ts'
@@ -57,15 +54,15 @@ function slotTime(at: Date, now: Date) {
 }
 
 /** Today's medication doses across the household, with a Given button. */
-export default function TodayMedications({ pets }: { pets: PetName[] }) {
-  const { household } = useHousehold()
-  const { version } = useQuickLog()
+export default function TodayMedications({
+  pets,
+  meds,
+}: {
+  pets: PetName[]
+  /** Loaded by the Today page (useHouseholdMedications), shared with Reminders. */
+  meds: LoadState<MedicationWithDoses[]>
+}) {
   const nameOf = useMemberName()
-  const meds = useLoad(
-    `today-meds:${household.id}`,
-    () => listHouseholdMedications(household.id),
-    version,
-  )
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{
     text: string

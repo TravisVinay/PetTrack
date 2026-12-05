@@ -9,6 +9,7 @@ import QuickLogProvider from '../logs/QuickLogProvider.tsx'
 import type { Medication } from './medicationForm.ts'
 import type { GivenDose } from './medicationsApi.ts'
 import TodayMedications from './TodayMedications.tsx'
+import { useHouseholdMedications } from './useHouseholdMedications.ts'
 
 const db = vi.hoisted(() => ({
   meds: [] as Medication[],
@@ -82,13 +83,19 @@ function addDose(medicationId: string, givenAt: Date, givenBy = 'u1') {
   return dose
 }
 
+/** TodayMedications as the Today page uses it, with the shared load. */
+function MedsOnToday() {
+  const meds = useHouseholdMedications()
+  return <TodayMedications pets={pets} meds={meds} />
+}
+
 function renderToday() {
   return render(
     <AuthContext.Provider value={auth}>
       <HouseholdContext.Provider value={household}>
         <MemoryRouter>
           <QuickLogProvider>
-            <TodayMedications pets={pets} />
+            <MedsOnToday />
           </QuickLogProvider>
         </MemoryRouter>
       </HouseholdContext.Provider>

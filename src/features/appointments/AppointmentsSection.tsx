@@ -1,9 +1,8 @@
-import { useContext, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import LoadError from '../../components/LoadError.tsx'
 import { useLoad } from '../../lib/useLoad.ts'
 import { useHousehold } from '../household/householdContext.ts'
-import { QuickLogContext } from '../logs/quickLogContext.ts'
 import { listPets } from '../pets/petsApi.ts'
 import {
   appointmentTitle,
@@ -11,7 +10,7 @@ import {
   splitAppointments,
   type Appointment,
 } from './appointments.ts'
-import { listAppointments } from './appointmentsApi.ts'
+import { useAppointments } from './useAppointments.ts'
 
 /** How many past visits show before "Show all". */
 const PAST_SHOWN = 5
@@ -51,12 +50,7 @@ function AppointmentRow({
 /** Upcoming (soonest first) and past (latest first) vet visits. */
 export default function AppointmentsSection() {
   const { household } = useHousehold()
-  const version = useContext(QuickLogContext)?.version ?? 0
-  const appointments = useLoad(
-    `appointments:${household.id}`,
-    () => listAppointments(household.id),
-    version,
-  )
+  const appointments = useAppointments()
   const pets = useLoad(`pets:${household.id}`, () => listPets(household.id))
   const [showAllPast, setShowAllPast] = useState(false)
   const now = new Date()

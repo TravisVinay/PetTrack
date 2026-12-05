@@ -2,7 +2,7 @@
 id: "025"
 title: Portfolio write-up
 week: 5
-status: in-progress
+status: todo
 depends: ["024"]
 ---
 

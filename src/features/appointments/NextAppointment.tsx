@@ -1,30 +1,26 @@
 import { Link } from 'react-router'
 import LoadError from '../../components/LoadError.tsx'
-import { useLoad } from '../../lib/useLoad.ts'
+import { useLoad, type LoadState } from '../../lib/useLoad.ts'
 import { CallClinicLink } from '../clinic/ClinicSection.tsx'
 import { getClinic } from '../clinic/clinicApi.ts'
 import { useHousehold } from '../household/householdContext.ts'
-import { useQuickLog } from '../logs/quickLogContext.ts'
 import {
   appointmentTitle,
   formatAppointmentTime,
   nextAppointment,
+  type Appointment,
 } from './appointments.ts'
-import { listAppointments } from './appointmentsApi.ts'
 
 /** Today's "next vet visit" card, with a call button for the clinic. */
 export default function NextAppointment({
   pets,
+  appointments,
 }: {
   pets: { id: string; name: string }[]
+  /** Loaded by the Today page (useAppointments), shared with Reminders. */
+  appointments: LoadState<Appointment[]>
 }) {
   const { household } = useHousehold()
-  const { version } = useQuickLog()
-  const appointments = useLoad(
-    `appointments:${household.id}`,
-    () => listAppointments(household.id),
-    version,
-  )
   const clinic = useLoad(`clinic:${household.id}`, () =>
     getClinic(household.id),
   )
