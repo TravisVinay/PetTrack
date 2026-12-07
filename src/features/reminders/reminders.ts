@@ -30,6 +30,8 @@ export type Reminder = {
   text: string
   /** Where tapping it goes. */
   to: string
+  /** When the dose or visit is due; null for "no bath in N days". */
+  at: Date | null
 }
 
 type PetInfo = { id: string; name: string; quick_logs: readonly string[] }
@@ -70,6 +72,7 @@ function doseReminders(
           level: 'now',
           text: `${pet}: ${med.name} was due at ${time}`,
           to: '#today-meds',
+          at: slot.at,
         })
       else if (
         slot.status === 'next' &&
@@ -81,6 +84,7 @@ function doseReminders(
           level: 'soon',
           text: `${pet}: ${med.name} due at ${time}`,
           to: '#today-meds',
+          at: slot.at,
         })
     }
   }
@@ -112,6 +116,7 @@ function appointmentReminders(
           level: isToday ? 'now' : 'soon',
           text: `${formatAppointmentTime(v.starts_at, now)}: ${pet}’s vet visit${reason}`,
           to: `/health/appointments/${v.id}/edit`,
+          at: new Date(v.starts_at),
         },
       ]
     })
@@ -140,6 +145,7 @@ function bathReminders(
         level: 'soon',
         text: `${pet.name}: no bath in ${days} days`,
         to: `/pets/${pet.id}`,
+        at: null,
       },
     ]
   })

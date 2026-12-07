@@ -159,6 +159,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"push_sent": {
+                  Row: {
+                    "reminder_key": string,"sent_at": string,"subscription_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "reminder_key": string,"sent_at"?: string,"subscription_id": string
+                  }
+                  Update: {
+                    "reminder_key"?: string,"sent_at"?: string,"subscription_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_sent_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "push_subscriptions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"household_id": string,"id": string,"p256dh": string,"time_zone": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"household_id": string,"id"?: string,"p256dh": string,"time_zone"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"household_id"?: string,"id"?: string,"p256dh"?: string,"time_zone"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_household_id_user_id_fkey"
+      columns: ["household_id","user_id"]
+isOneToOne: false
+      referencedRelation: "household_members"
+      referencedColumns: ["household_id","user_id"]
+    }
+                  ]
                 },"symptom_checks": {
                   Row: {
                     "created_at": string,"created_by": string | null,"household_id": string,"id": string,"input": NonNullable<Json>,"pet_id": string,"red_flags": (string)[],"result": Json | null,"urgency": string

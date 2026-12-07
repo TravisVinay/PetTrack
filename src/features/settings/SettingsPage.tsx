@@ -1,4 +1,5 @@
 import PlaceholderPage from '../../components/PlaceholderPage.tsx'
+import NotificationsSection from '../notifications/NotificationsSection.tsx'
 import AccountSection from './AccountSection.tsx'
 import BackendStatus from './BackendStatus.tsx'
 import HouseholdSection from './HouseholdSection.tsx'
@@ -10,11 +11,12 @@ export default function SettingsPage() {
     <>
       <PlaceholderPage
         title="Settings"
-        description="Your account, household and members."
+        description="Your account, household, members and notifications."
       />
       <HouseholdSection />
       <MembersSection />
       <InvitesSection />
+      <NotificationsSection />
       <AccountSection />
       <BackendStatus />
     </>

@@ -11,6 +11,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      // Push notification handlers (task 026).
+      workbox: { importScripts: ['push-sw.js'] },
       manifest: {
         name: 'PetTrack',
         short_name: 'PetTrack',

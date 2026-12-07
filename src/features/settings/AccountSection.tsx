@@ -1,6 +1,7 @@
 import { errorMessage } from '../../lib/errorMessage.ts'
 import { useState } from 'react'
 import { useAuth } from '../auth/authContext.ts'
+import { turnOffQuietly } from '../notifications/pushDevice.ts'
 
 export default function AccountSection() {
   const { user, signOut } = useAuth()
@@ -11,6 +12,8 @@ export default function AccountSection() {
     setBusy(true)
     setError(null)
     try {
+      // While still signed in, so this device stops getting reminders.
+      await turnOffQuietly()
       await signOut()
     } catch (e) {
       setError(errorMessage(e, 'Could not sign out.'))
