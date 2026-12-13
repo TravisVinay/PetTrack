@@ -59,7 +59,7 @@ export default function HouseholdGate() {
 
   if (loaded.error) {
     return (
-      <div className="mx-auto flex h-full max-w-md flex-col justify-center bg-white px-6">
+      <div className="mx-auto flex h-full max-w-md flex-col justify-center bg-surface px-6">
         <h1 className="text-xl font-semibold">Couldn't load your household</h1>
         <p role="alert" className="mt-2 text-sm text-slate-600">
           {loaded.error}

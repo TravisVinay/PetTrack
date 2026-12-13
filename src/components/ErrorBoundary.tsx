@@ -22,7 +22,7 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (!this.state.error) return this.props.children
 
     return (
-      <div className="mx-auto flex h-full max-w-md flex-col justify-center bg-white px-6">
+      <div className="mx-auto flex h-full max-w-md flex-col justify-center bg-surface px-6">
         <h1 className="text-xl font-semibold">Something went wrong</h1>
         <p className="mt-2 text-slate-600">
           PetTrack hit a problem showing this screen. Your data is safe.

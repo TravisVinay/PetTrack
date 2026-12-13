@@ -144,7 +144,7 @@ export default function TodayMedications({
         {message && (
           <div
             className={`mb-2 flex items-center gap-2 rounded-lg py-1.5 pr-2 pl-3 text-sm text-white ${
-              message.isError ? 'bg-red-700' : 'bg-slate-800'
+              message.isError ? 'bg-red-700' : 'bg-toast'
             }`}
           >
             <p
@@ -271,7 +271,7 @@ function DoseLine({
           aria-label={`Mark ${label} ${time} dose given`}
           className={`min-h-11 shrink-0 rounded-lg px-4 font-semibold disabled:opacity-60 ${
             slot.status === 'overdue'
-              ? 'bg-amber-600 text-white'
+              ? 'bg-amber-700 text-white'
               : 'bg-teal-700 text-white'
           }`}
         >

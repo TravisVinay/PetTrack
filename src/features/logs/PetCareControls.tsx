@@ -33,8 +33,8 @@ function CheckIcon({ done }: { done: boolean }) {
       aria-hidden="true"
       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
         done
-          ? 'border-teal-700 bg-teal-700 text-white'
-          : 'border-slate-400 bg-white'
+          ? 'border-teal-700 dark:border-teal-500 bg-teal-700 text-white'
+          : 'border-slate-400 bg-surface'
       }`}
     >
       {done && (
@@ -112,7 +112,7 @@ export default function PetCareControls({
                   className={`flex min-h-12 w-full items-center gap-3 rounded-lg border px-3 text-left ${
                     doneBy
                       ? 'border-teal-200 bg-teal-50'
-                      : 'border-slate-300 bg-white'
+                      : 'border-slate-300 bg-surface'
                   }`}
                 >
                   <CheckIcon done={doneBy !== null} />
@@ -150,7 +150,7 @@ export default function PetCareControls({
                 className={`min-h-12 flex-1 rounded-lg border px-1 text-sm font-semibold active:bg-teal-100 ${
                   last
                     ? 'border-teal-200 bg-teal-50 text-teal-900'
-                    : 'border-teal-700 bg-white text-teal-800'
+                    : 'border-teal-700 dark:border-teal-500 bg-surface text-teal-800'
                 }`}
               >
                 {logLabel(type)}

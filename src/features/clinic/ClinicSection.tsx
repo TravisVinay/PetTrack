@@ -62,7 +62,7 @@ function ClinicDetails({ clinic }: { clinic: Clinic }) {
           href={maps}
           target="_blank"
           rel="noreferrer"
-          className="mt-1 block text-sm break-words whitespace-pre-line text-teal-700 underline"
+          className="mt-1 block text-sm break-words whitespace-pre-line text-teal-700 dark:text-teal-300 underline"
         >
           {clinic.vet_clinic_address}
         </a>
@@ -155,7 +155,10 @@ function ClinicForm({
             />
           </label>
           {errors[key] && (
-            <p id={`clinic-${key}-error`} className="mt-1 text-sm text-red-700">
+            <p
+              id={`clinic-${key}-error`}
+              className="mt-1 text-sm text-red-700 dark:text-red-400"
+            >
               {errors[key]}
             </p>
           )}
@@ -176,7 +179,10 @@ function ClinicForm({
           />
         </label>
         {errors.address && (
-          <p id="clinic-address-error" className="mt-1 text-sm text-red-700">
+          <p
+            id="clinic-address-error"
+            className="mt-1 text-sm text-red-700 dark:text-red-400"
+          >
             {errors.address}
           </p>
         )}
@@ -228,7 +234,7 @@ export default function ClinicSection() {
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700"
+            className="flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700 dark:text-teal-300"
           >
             Edit
           </button>

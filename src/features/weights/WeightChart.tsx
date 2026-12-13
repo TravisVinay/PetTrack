@@ -10,9 +10,12 @@ const PLOT_W = W - PAD.left - PAD.right
 const PLOT_H = H - PAD.top - PAD.bottom
 
 // Teal-600: validated as the series color (lightness, chroma, contrast on white).
+// It reads on the dark surface too, so it stays the same in both themes.
 const SERIES = '#0d9488'
-const GRID = '#e2e8f0' // slate-200, one step off the white surface
-const INK = '#475569' // slate-600, text token for ticks and labels
+// Grid (slate-200, one step off the surface), ink for ticks and labels (slate-600) and
+// the marker ring (surface) are classes, so they follow the dark palette in index.css.
+const GRID = 'stroke-slate-200'
+const INK = 'fill-slate-600'
 
 /**
  * A pet's weight over time: one line, the latest value labelled at its end,
@@ -105,7 +108,7 @@ export default function WeightChart({
               x2={W - PAD.right}
               y1={y(t)}
               y2={y(t)}
-              stroke={GRID}
+              className={GRID}
               strokeWidth={1}
             />
             <text
@@ -114,7 +117,7 @@ export default function WeightChart({
               dy="0.32em"
               textAnchor="end"
               fontSize={10}
-              fill={INK}
+              className={INK}
             >
               {t}
             </text>
@@ -124,7 +127,7 @@ export default function WeightChart({
           x={PAD.left}
           y={H - 6}
           fontSize={10}
-          fill={INK}
+          className={INK}
           textAnchor="start"
         >
           {first}
@@ -133,7 +136,7 @@ export default function WeightChart({
           x={W - PAD.right}
           y={H - 6}
           fontSize={10}
-          fill={INK}
+          className={INK}
           textAnchor="end"
         >
           {lastDay}
@@ -145,7 +148,7 @@ export default function WeightChart({
             x2={points[shown].x}
             y1={PAD.top}
             y2={PAD.top + PLOT_H}
-            stroke={INK}
+            className="stroke-slate-600"
             strokeWidth={1}
           />
         )}
@@ -166,7 +169,7 @@ export default function WeightChart({
             cy={p.y}
             r={i === shown ? 5.5 : 4}
             fill={SERIES}
-            stroke="#ffffff"
+            className="stroke-surface"
             strokeWidth={2}
           />
         ))}
@@ -177,7 +180,7 @@ export default function WeightChart({
           dy="0.32em"
           fontSize={11}
           fontWeight={600}
-          fill="#0f172a"
+          className="fill-slate-900"
         >
           {lbs[lastIndex]} lb
         </text>

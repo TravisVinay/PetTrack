@@ -11,6 +11,24 @@
     <meta name="theme-color" content="#0f766e" />
     <meta name="description" content="Shared pet-care tracker for households" />
     <title>PetTrack</title>
+    <!-- Theme before first paint, so dark mode doesn't flash white. Same rule as
+         resolveTheme in src/lib/theme.ts (theme.test.ts keeps them in step). -->
+    <script id="theme-boot">
+      ;(function () {
+        var s = null
+        try {
+          s = localStorage.getItem('pettrack-theme')
+        } catch (e) {}
+        var dark =
+          s === 'dark' ||
+          (s !== 'light' &&
+            !!window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches)
+        var root = document.documentElement
+        if (dark) root.classList.add('dark')
+        root.style.colorScheme = dark ? 'dark' : 'light'
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

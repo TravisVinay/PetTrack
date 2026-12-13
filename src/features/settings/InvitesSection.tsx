@@ -87,7 +87,7 @@ function OwnerInvites() {
           ].map((option) => (
             <label
               key={option.label}
-              className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-300 px-2 text-sm font-medium has-checked:border-teal-700 has-checked:bg-teal-50 has-checked:text-teal-900 has-focus-visible:ring-2 has-focus-visible:ring-teal-600/40"
+              className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-300 px-2 text-sm font-medium has-checked:border-teal-700 dark:has-checked:border-teal-500 has-checked:bg-teal-50 has-checked:text-teal-900 has-focus-visible:ring-2 has-focus-visible:ring-teal-600/40"
             >
               <input
                 type="radio"
@@ -112,7 +112,7 @@ function OwnerInvites() {
       </button>
 
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-700">
+        <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
@@ -142,7 +142,7 @@ function OwnerInvites() {
                 <button
                   type="button"
                   onClick={() => handleRevoke(invite)}
-                  className="min-h-11 shrink-0 rounded-lg border border-slate-300 px-3 text-sm font-medium text-red-700"
+                  className="min-h-11 shrink-0 rounded-lg border border-slate-300 px-3 text-sm font-medium text-red-700 dark:text-red-400"
                 >
                   Revoke
                 </button>
@@ -194,7 +194,7 @@ function NewLink({
       </p>
       <p
         data-testid="invite-url"
-        className="mt-1 rounded bg-white p-2 font-mono text-sm break-all select-all"
+        className="mt-1 rounded bg-surface p-2 font-mono text-sm break-all select-all"
       >
         {url}
       </p>
@@ -202,7 +202,7 @@ function NewLink({
         <button
           type="button"
           onClick={handleCopy}
-          className="min-h-11 rounded-lg border border-teal-700 bg-white px-3 text-sm font-semibold text-teal-800"
+          className="min-h-11 rounded-lg border border-teal-700 dark:border-teal-500 bg-surface px-3 text-sm font-semibold text-teal-800"
         >
           {copied ? 'Copied' : 'Copy link'}
         </button>

@@ -50,13 +50,13 @@ export default function MembersSection() {
       )}
       {members.status === 'error' && (
         <div className="mt-2">
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-red-700 dark:text-red-400">
             {members.error}
           </p>
           <button
             type="button"
             onClick={members.reload}
-            className="mt-2 min-h-11 font-semibold text-teal-700 underline"
+            className="mt-2 min-h-11 font-semibold text-teal-700 dark:text-teal-300 underline"
           >
             Try again
           </button>
@@ -91,7 +91,7 @@ export default function MembersSection() {
                     aria-label={
                       isMe ? 'Leave household' : `Remove ${m.displayName}`
                     }
-                    className="min-h-11 shrink-0 rounded-lg border border-slate-300 px-3 text-sm font-medium text-red-700 disabled:opacity-60"
+                    className="min-h-11 shrink-0 rounded-lg border border-slate-300 px-3 text-sm font-medium text-red-700 dark:text-red-400 disabled:opacity-60"
                   >
                     {isMe ? 'Leave' : 'Remove'}
                   </button>
@@ -103,7 +103,7 @@ export default function MembersSection() {
       )}
 
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-700">
+        <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       )}

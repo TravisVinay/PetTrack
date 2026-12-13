@@ -20,7 +20,7 @@ export default function PetPhoto({ url, name, className }: Props) {
     <div
       role="img"
       aria-label={`No photo of ${name} yet`}
-      className={`flex items-center justify-center bg-teal-50 text-teal-600 ${className}`}
+      className={`flex items-center justify-center bg-teal-50 text-teal-600 dark:text-teal-300 ${className}`}
     >
       <svg viewBox="0 0 64 64" className="h-3/5 w-3/5" fill="currentColor">
         <ellipse cx="20" cy="27" rx="5" ry="6.5" />

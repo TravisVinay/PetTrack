@@ -39,7 +39,7 @@ function Chips({
           onClick={() => onChange(o.value)}
           className={`min-h-11 rounded-full border px-3 text-sm font-medium ${
             value === o.value
-              ? 'border-teal-700 bg-teal-700 text-white'
+              ? 'border-teal-700 dark:border-teal-500 bg-teal-700 text-white'
               : 'border-slate-300 text-slate-700'
           }`}
         >
@@ -188,7 +188,10 @@ export default function CareHistoryPage() {
 
   return (
     <section>
-      <Link to={`/pets/${petId}`} className="text-sm font-medium text-teal-700">
+      <Link
+        to={`/pets/${petId}`}
+        className="text-sm font-medium text-teal-700 dark:text-teal-300"
+      >
         ← {pet.status === 'ready' && pet.data ? pet.data.name : 'Pet'}
       </Link>
       {pet.status === 'loading' && (

@@ -47,7 +47,7 @@ function Choice<V extends string>({
             key={o.value}
             className={`flex min-h-12 cursor-pointer items-center justify-center rounded-lg border px-2 text-center text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal-600 ${
               value === o.value
-                ? 'border-teal-700 bg-teal-700 text-white'
+                ? 'border-teal-700 dark:border-teal-500 bg-teal-700 text-white'
                 : 'border-slate-300 text-slate-800'
             }`}
           >
@@ -64,7 +64,10 @@ function Choice<V extends string>({
         ))}
       </div>
       {error && (
-        <p id={`${name}-error`} className="mt-1 text-sm text-red-700">
+        <p
+          id={`${name}-error`}
+          className="mt-1 text-sm text-red-700 dark:text-red-400"
+        >
           {error}
         </p>
       )}
@@ -173,8 +176,8 @@ export default function SymptomForm({
                       className={`flex min-h-11 cursor-pointer items-center rounded-full border px-3 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal-600 ${
                         on
                           ? urgent
-                            ? 'border-red-700 bg-red-700 text-white'
-                            : 'border-teal-700 bg-teal-700 text-white'
+                            ? 'border-red-700 dark:border-red-500 bg-red-700 text-white'
+                            : 'border-teal-700 dark:border-teal-500 bg-teal-700 text-white'
                           : 'border-slate-300 text-slate-800'
                       }`}
                     >
@@ -247,19 +250,22 @@ export default function SymptomForm({
             placeholder="e.g. Ate part of a toy this morning"
             value={answers.details}
             onChange={(e) => set('details', e.target.value)}
-            className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base font-normal focus:border-teal-600 focus:ring-2 focus:ring-teal-600/30 focus:outline-none"
+            className="mt-1 block w-full rounded-lg border border-slate-300 bg-surface px-3 py-2.5 text-base font-normal focus:border-teal-600 focus:ring-2 focus:ring-teal-600/30 focus:outline-none"
           />
         </label>
       </div>
 
-      <div className="sticky bottom-0 z-10 -mx-4 -mb-4 bg-white/95 px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.08)]">
+      <div className="sticky bottom-0 z-10 -mx-4 -mb-4 bg-surface/95 px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.08)]">
         {emergency.length > 0 ? (
           <p role="alert" className="mb-2 text-sm font-medium text-red-800">
             Something you chose can be an emergency.
           </p>
         ) : (
           errorList.length > 0 && (
-            <p role="alert" className="mb-2 text-sm text-red-700">
+            <p
+              role="alert"
+              className="mb-2 text-sm text-red-700 dark:text-red-400"
+            >
               {errorList.join(' ')}
             </p>
           )

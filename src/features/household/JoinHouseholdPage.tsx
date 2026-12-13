@@ -140,7 +140,7 @@ export default function JoinHouseholdPage() {
               {nameError && (
                 <p
                   id="display-name-error"
-                  className="mt-1 text-sm text-red-700"
+                  className="mt-1 text-sm text-red-700 dark:text-red-400"
                 >
                   {nameError}
                 </p>
@@ -170,14 +170,14 @@ export default function JoinHouseholdPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-full max-w-md flex-col justify-center bg-white px-6 py-10 shadow-sm">
+    <div className="mx-auto flex min-h-full max-w-md flex-col justify-center bg-surface px-6 py-10 shadow-sm">
       {body}
       <p className="mt-6 text-center text-sm text-slate-600">
         Signed in as <span className="break-all">{user?.email}</span>.{' '}
         <button
           type="button"
           onClick={() => void signOut()}
-          className="font-semibold text-teal-700 underline"
+          className="font-semibold text-teal-700 dark:text-teal-300 underline"
         >
           Sign out
         </button>

@@ -65,7 +65,7 @@ export default function MedicationsSection({ petId }: { petId: string }) {
         <h2 className="text-sm font-semibold text-slate-700">Medications</h2>
         <Link
           to={`/pets/${petId}/medications/new`}
-          className="flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700"
+          className="flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700 dark:text-teal-300"
         >
           + Add
         </Link>

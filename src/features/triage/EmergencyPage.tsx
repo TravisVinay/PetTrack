@@ -86,7 +86,7 @@ export default function EmergencyPage() {
             rel="noreferrer"
             className={`${buttonClass} mt-3 ${
               canCall
-                ? 'border-2 border-red-700 text-red-800'
+                ? 'border-2 border-red-700 dark:border-red-500 text-red-800'
                 : 'min-h-14 bg-red-700 text-lg text-white'
             }`}
           >
@@ -117,7 +117,7 @@ export default function EmergencyPage() {
                 <li key={line.name}>
                   <a
                     href={line.tel}
-                    className={`${buttonClass} flex-col border border-red-300 bg-white text-red-900`}
+                    className={`${buttonClass} flex-col border border-red-300 bg-surface text-red-900`}
                   >
                     <span>
                       Call {line.name} · {line.phone}
@@ -159,7 +159,7 @@ export default function EmergencyPage() {
 
         <Link
           to="/health"
-          className="flex min-h-11 items-center text-sm font-medium text-teal-700"
+          className="flex min-h-11 items-center text-sm font-medium text-teal-700 dark:text-teal-300"
         >
           ← Back to Health
         </Link>

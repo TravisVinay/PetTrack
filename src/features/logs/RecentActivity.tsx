@@ -77,7 +77,7 @@ export default function RecentActivity({ petId, nameOf }: Props) {
       {logs.status === 'ready' && logs.data.length > 0 && (
         <Link
           to={`/pets/${petId}/history`}
-          className="mt-1 flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700"
+          className="mt-1 flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700 dark:text-teal-300"
         >
           See full history
         </Link>

@@ -30,7 +30,10 @@ function formatBirthday(birthday: string): string {
 
 function BackLink() {
   return (
-    <Link to="/pets" className="text-sm font-medium text-teal-700">
+    <Link
+      to="/pets"
+      className="text-sm font-medium text-teal-700 dark:text-teal-300"
+    >
       ← All pets
     </Link>
   )
@@ -88,7 +91,7 @@ function PetDetails({ pet, onChanged }: { pet: Pet; onChanged: () => void }) {
 
       <Link
         to={`/health/check?pet=${pet.id}`}
-        className="mt-4 flex min-h-12 items-center justify-center rounded-lg border-2 border-red-700 px-4 font-semibold text-red-800"
+        className="mt-4 flex min-h-12 items-center justify-center rounded-lg border-2 border-red-700 dark:border-red-500 px-4 font-semibold text-red-800"
       >
         Something’s wrong with {pet.name}?
       </Link>
@@ -107,7 +110,7 @@ function PetDetails({ pet, onChanged }: { pet: Pet; onChanged: () => void }) {
         <MedicationsSection petId={pet.id} />
         <Link
           to={`/health/appointments/new?pet=${pet.id}`}
-          className="mt-2 flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700"
+          className="mt-2 flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700 dark:text-teal-300"
         >
           + Add a vet visit for {pet.name}
         </Link>
@@ -171,7 +174,7 @@ function PetDetails({ pet, onChanged }: { pet: Pet; onChanged: () => void }) {
               type="button"
               disabled={busy}
               onClick={() => setConfirming(false)}
-              className="min-h-11 flex-1 rounded-lg border border-slate-300 bg-white px-4 font-medium"
+              className="min-h-11 flex-1 rounded-lg border border-slate-300 bg-surface px-4 font-medium"
             >
               Cancel
             </button>
@@ -189,7 +192,7 @@ function PetDetails({ pet, onChanged }: { pet: Pet; onChanged: () => void }) {
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="mt-3 min-h-12 w-full rounded-lg border border-red-300 px-4 font-medium text-red-700"
+          className="mt-3 min-h-12 w-full rounded-lg border border-red-300 px-4 font-medium text-red-700 dark:text-red-400"
         >
           Remove pet
         </button>

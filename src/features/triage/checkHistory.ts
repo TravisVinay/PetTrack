@@ -14,9 +14,18 @@ export type SavedCheck = SymptomCheckRow & { created_by?: string | null }
 
 export const URGENCY_INFO: Record<Urgency, { label: string; badge: string }> = {
   emergency: { label: 'Emergency', badge: 'bg-red-700 text-white' },
-  vet_24h: { label: 'Vet within 24 h', badge: 'bg-orange-200 text-orange-950' },
-  call_vet: { label: 'Call your vet', badge: 'bg-amber-100 text-amber-950' },
-  monitor: { label: 'Watch at home', badge: 'bg-sky-100 text-sky-950' },
+  vet_24h: {
+    label: 'Vet within 24 h',
+    badge: 'bg-urgent-24h text-urgent-24h-ink',
+  },
+  call_vet: {
+    label: 'Call your vet',
+    badge: 'bg-urgent-call text-urgent-call-ink',
+  },
+  monitor: {
+    label: 'Watch at home',
+    badge: 'bg-urgent-watch text-urgent-watch-ink',
+  },
 }
 
 /** Unknown values (an old or edited row) read as "call your vet", never less. */

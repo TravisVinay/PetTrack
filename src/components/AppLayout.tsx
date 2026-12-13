@@ -10,7 +10,7 @@ export default function AppLayout() {
   const main = usePageChange()
 
   return (
-    <div className="mx-auto flex h-full max-w-md flex-col bg-white shadow-sm">
+    <div className="mx-auto flex h-full max-w-md flex-col bg-surface shadow-sm">
       <header className="flex items-center gap-2 bg-teal-700 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-white">
         <img src="/favicon.svg" alt="" className="h-7 w-7" />
         <span className="text-lg font-semibold">PetTrack</span>

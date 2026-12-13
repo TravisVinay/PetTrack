@@ -74,7 +74,7 @@ export default function WeightSection({
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="min-h-11 rounded-lg px-2 text-sm font-semibold text-teal-700"
+            className="min-h-11 rounded-lg px-2 text-sm font-semibold text-teal-700 dark:text-teal-300"
           >
             Add weigh-in
           </button>
@@ -124,7 +124,7 @@ export default function WeightSection({
                 onClick={() => setRange(r.value)}
                 className={`min-h-11 rounded-full border px-3 text-sm font-medium ${
                   range === r.value
-                    ? 'border-teal-700 bg-teal-700 text-white'
+                    ? 'border-teal-700 dark:border-teal-500 bg-teal-700 text-white'
                     : 'border-slate-300 text-slate-700'
                 }`}
               >
@@ -172,7 +172,7 @@ export default function WeightSection({
                     type="button"
                     onClick={() => handleDelete(w.id, day)}
                     aria-label={`Remove weigh-in from ${day}`}
-                    className="min-h-11 px-2 text-sm font-medium text-red-700"
+                    className="min-h-11 px-2 text-sm font-medium text-red-700 dark:text-red-400"
                   >
                     Remove
                   </button>
@@ -184,7 +184,7 @@ export default function WeightSection({
             <button
               type="button"
               onClick={() => setShowAll((v) => !v)}
-              className="mt-1 min-h-11 text-sm font-semibold text-teal-700"
+              className="mt-1 min-h-11 text-sm font-semibold text-teal-700 dark:text-teal-300"
             >
               {showAll ? 'Show fewer' : `Show all ${newestFirst.length}`}
             </button>
@@ -193,7 +193,7 @@ export default function WeightSection({
       )}
 
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-700">
+        <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
@@ -283,7 +283,7 @@ function WeighInForm({
         </div>
       </div>
       {submitError && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {submitError}
         </p>
       )}

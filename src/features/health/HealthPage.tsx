@@ -11,7 +11,7 @@ export default function HealthPage() {
       </p>
       <Link
         to="/health/check"
-        className="mt-4 flex min-h-14 flex-col justify-center rounded-xl border-2 border-red-700 px-4 py-2 text-red-800"
+        className="mt-4 flex min-h-14 flex-col justify-center rounded-xl border-2 border-red-700 dark:border-red-500 px-4 py-2 text-red-800"
       >
         <span className="text-lg font-bold">Something’s wrong?</span>
         <span className="text-sm text-slate-700">

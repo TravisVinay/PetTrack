@@ -81,7 +81,7 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-full max-w-md flex-col justify-center bg-white px-6 py-10 shadow-sm">
+    <div className="mx-auto flex min-h-full max-w-md flex-col justify-center bg-surface px-6 py-10 shadow-sm">
       <div className="flex items-center gap-3">
         <img src="/favicon.svg" alt="" className="h-10 w-10" />
         <span className="text-2xl font-semibold text-teal-800">PetTrack</span>
@@ -178,7 +178,7 @@ export default function SignInPage() {
             setError(null)
             setNotice(null)
           }}
-          className="font-semibold text-teal-700 underline"
+          className="font-semibold text-teal-700 dark:text-teal-300 underline"
         >
           {isSignUp ? 'Sign in' : 'Create an account'}
         </button>

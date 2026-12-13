@@ -39,19 +39,19 @@ const BANNERS: Record<Urgency, Banner> = {
     title: 'See a vet within 24 hours',
     text: (pet) =>
       `Call your vet today and book a visit for ${pet}. If they can’t see ${pet} within a day, go to an emergency vet.`,
-    tone: 'bg-orange-200 text-orange-950',
+    tone: 'bg-urgent-24h text-urgent-24h-ink',
   },
   call_vet: {
     title: 'Call your vet for advice',
     text: (pet) =>
       `Tell them what’s happening with ${pet}. They’ll say whether it needs a visit, and how soon.`,
-    tone: 'bg-amber-100 text-amber-950',
+    tone: 'bg-urgent-call text-urgent-call-ink',
   },
   monitor: {
     title: 'Watch closely at home',
     text: (pet) =>
       `From your answers, this can usually be watched at home for now. Call your vet if anything below happens, if ${pet} isn’t better in a day or two, or if you’re worried.`,
-    tone: 'bg-sky-100 text-sky-950',
+    tone: 'bg-urgent-watch text-urgent-watch-ink',
   },
 }
 
@@ -95,7 +95,7 @@ function ShareButton({ title, text }: { title: string; text: string }) {
       <button
         type="button"
         onClick={share}
-        className="min-h-11 w-full rounded-lg border border-teal-700 px-4 font-semibold text-teal-800"
+        className="min-h-11 w-full rounded-lg border border-teal-700 dark:border-teal-500 px-4 font-semibold text-teal-800"
       >
         Share with your vet
       </button>
@@ -259,7 +259,7 @@ export default function TriageResultPage() {
           </p>
           <Link
             to={`/health/check${check?.pet_id ? `?pet=${check.pet_id}` : ''}`}
-            className="mt-2 flex min-h-11 items-center justify-center rounded-lg border-2 border-red-700 px-4 font-semibold text-red-800"
+            className="mt-2 flex min-h-11 items-center justify-center rounded-lg border-2 border-red-700 dark:border-red-500 px-4 font-semibold text-red-800"
           >
             Check the emergency signs
           </Link>
@@ -308,7 +308,7 @@ export default function TriageResultPage() {
 
         <Link
           to={check?.pet_id ? `/pets/${check.pet_id}` : '/health'}
-          className="flex min-h-11 items-center text-sm font-medium text-teal-700"
+          className="flex min-h-11 items-center text-sm font-medium text-teal-700 dark:text-teal-300"
         >
           ← Back to {check?.pet_id ? petName : 'Health'}
         </Link>

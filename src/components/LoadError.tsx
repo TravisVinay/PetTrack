@@ -12,7 +12,7 @@ export default function LoadError({ message, onRetry }: Props) {
       <button
         type="button"
         onClick={onRetry}
-        className="mt-3 min-h-11 rounded-lg border border-red-300 bg-white px-4 font-medium text-red-800"
+        className="mt-3 min-h-11 rounded-lg border border-red-300 bg-surface px-4 font-medium text-red-800"
       >
         Try again
       </button>

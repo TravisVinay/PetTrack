@@ -173,7 +173,7 @@ function PetForm({ pet }: { pet: Pet | null }) {
             <button
               type="button"
               onClick={handleRemovePhoto}
-              className="block text-sm font-medium text-red-700 underline"
+              className="block text-sm font-medium text-red-700 dark:text-red-400 underline"
             >
               Remove photo
             </button>
@@ -181,7 +181,7 @@ function PetForm({ pet }: { pet: Pet | null }) {
         </div>
       </div>
       {photoError && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {photoError}
         </p>
       )}

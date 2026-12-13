@@ -307,7 +307,7 @@ function MedicationForm({
                   type="button"
                   disabled={busy}
                   onClick={() => setConfirmingDelete(false)}
-                  className="min-h-11 flex-1 rounded-lg border border-slate-300 bg-white px-4 font-medium"
+                  className="min-h-11 flex-1 rounded-lg border border-slate-300 bg-surface px-4 font-medium"
                 >
                   Cancel
                 </button>
@@ -330,7 +330,7 @@ function MedicationForm({
             <button
               type="button"
               onClick={() => setConfirmingDelete(true)}
-              className="min-h-12 w-full rounded-lg border border-red-300 px-4 font-medium text-red-700"
+              className="min-h-12 w-full rounded-lg border border-red-300 px-4 font-medium text-red-700 dark:text-red-400"
             >
               Delete
             </button>
@@ -350,7 +350,10 @@ export default function MedicationFormPage() {
 
   return (
     <section>
-      <Link to={`/pets/${petId}`} className="text-sm font-medium text-teal-700">
+      <Link
+        to={`/pets/${petId}`}
+        className="text-sm font-medium text-teal-700 dark:text-teal-300"
+      >
         ← Back
       </Link>
       <h1 className="mt-3 text-2xl font-semibold">

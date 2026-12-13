@@ -45,7 +45,7 @@ export default function CreateHouseholdPage({ onCreated }: Props) {
   }
 
   return (
-    <div className="mx-auto flex min-h-full max-w-md flex-col justify-center bg-white px-6 py-10 shadow-sm">
+    <div className="mx-auto flex min-h-full max-w-md flex-col justify-center bg-surface px-6 py-10 shadow-sm">
       <h1 className="text-2xl font-semibold">Create your household</h1>
       <p className="mt-1 text-slate-600">
         A household is everyone who looks after the same pets. You can invite
@@ -80,7 +80,10 @@ export default function CreateHouseholdPage({ onCreated }: Props) {
             />
           </label>
           {errors.householdName && (
-            <p id="household-name-error" className="mt-1 text-sm text-red-700">
+            <p
+              id="household-name-error"
+              className="mt-1 text-sm text-red-700 dark:text-red-400"
+            >
               {errors.householdName}
             </p>
           )}
@@ -105,7 +108,10 @@ export default function CreateHouseholdPage({ onCreated }: Props) {
             />
           </label>
           {errors.displayName && (
-            <p id="display-name-error" className="mt-1 text-sm text-red-700">
+            <p
+              id="display-name-error"
+              className="mt-1 text-sm text-red-700 dark:text-red-400"
+            >
               {errors.displayName}
             </p>
           )}
@@ -134,7 +140,7 @@ export default function CreateHouseholdPage({ onCreated }: Props) {
         <button
           type="button"
           onClick={() => void signOut()}
-          className="font-semibold text-teal-700 underline"
+          className="font-semibold text-teal-700 dark:text-teal-300 underline"
         >
           Sign out
         </button>

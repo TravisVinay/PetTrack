@@ -122,7 +122,10 @@ export default function SymptomCheckPage() {
 
   return (
     <section>
-      <Link to="/health" className="text-sm font-medium text-teal-700">
+      <Link
+        to="/health"
+        className="text-sm font-medium text-teal-700 dark:text-teal-300"
+      >
         ← Health
       </Link>
       <h1 ref={top} className="mt-3 text-2xl font-semibold">
@@ -138,7 +141,7 @@ export default function SymptomCheckPage() {
             <button
               type="button"
               onClick={() => setStep('flags')}
-              className="min-h-11 shrink-0 px-1 font-semibold text-teal-700"
+              className="min-h-11 shrink-0 px-1 font-semibold text-teal-700 dark:text-teal-300"
             >
               Change
             </button>
@@ -169,7 +172,7 @@ export default function SymptomCheckPage() {
                 }}
                 className={`min-h-11 rounded-full border px-4 font-medium ${
                   p.id === petId
-                    ? 'border-teal-700 bg-teal-700 text-white'
+                    ? 'border-teal-700 dark:border-teal-500 bg-teal-700 text-white'
                     : 'border-slate-300 text-slate-800'
                 }`}
               >
@@ -178,7 +181,10 @@ export default function SymptomCheckPage() {
             ))}
           </div>
           {petMissing && (
-            <p role="alert" className="mt-1 text-sm text-red-700">
+            <p
+              role="alert"
+              className="mt-1 text-sm text-red-700 dark:text-red-400"
+            >
               Choose which pet first.
             </p>
           )}
@@ -254,7 +260,7 @@ export default function SymptomCheckPage() {
       )}
 
       {step === 'flags' && result.isEmergency && (
-        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-5 bg-white/95 px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.08)]">
+        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-5 bg-surface/95 px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.08)]">
           <button
             type="button"
             onClick={() =>

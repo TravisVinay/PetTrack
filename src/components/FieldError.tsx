@@ -8,7 +8,7 @@ export default function FieldError({
 }) {
   if (!message) return null
   return (
-    <p id={id} className="mt-1 text-sm text-red-700">
+    <p id={id} className="mt-1 text-sm text-red-700 dark:text-red-400">
       {message}
     </p>
   )

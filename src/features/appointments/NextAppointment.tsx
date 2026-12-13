@@ -52,7 +52,7 @@ export default function NextAppointment({
           No upcoming vet visits.{' '}
           <Link
             to="/health/appointments/new"
-            className="font-semibold text-teal-700"
+            className="font-semibold text-teal-700 dark:text-teal-300"
           >
             Add one
           </Link>

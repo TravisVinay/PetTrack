@@ -31,7 +31,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
+      className="border-t border-slate-200 bg-surface pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="grid grid-cols-4">
         {items.map((item) => (
@@ -41,7 +41,9 @@ export default function BottomNav() {
               end={item.to === '/'}
               className={({ isActive }) =>
                 `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${
-                  isActive ? 'text-teal-700' : 'text-slate-500'
+                  isActive
+                    ? 'text-teal-700 dark:text-teal-300'
+                    : 'text-slate-500'
                 }`
               }
             >

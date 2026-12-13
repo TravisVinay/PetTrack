@@ -145,7 +145,7 @@ export default function QuickLogProvider({ children, after }: Props) {
           <p
             role={toast.isError ? 'alert' : 'status'}
             className={`px-4 py-3 text-sm text-white ${
-              toast.isError ? 'bg-red-700' : 'bg-slate-800'
+              toast.isError ? 'bg-red-700' : 'bg-toast'
             }`}
           >
             {toast.text}
@@ -153,7 +153,7 @@ export default function QuickLogProvider({ children, after }: Props) {
         )}
 
         {toast?.kind === 'logged' && !toast.noteOpen && (
-          <div className="flex items-center gap-2 bg-slate-800 py-1.5 pr-2 pl-4 text-white">
+          <div className="flex items-center gap-2 bg-toast py-1.5 pr-2 pl-4 text-white">
             <p role="status" className="min-w-0 flex-1 truncate text-sm">
               {logConfirmation(toast.log.type, toast.petName, toast.log.label)}
             </p>
@@ -161,7 +161,7 @@ export default function QuickLogProvider({ children, after }: Props) {
               type="button"
               disabled={busy}
               onClick={() => setToast({ ...toast, noteOpen: true })}
-              className={`${actionClass} text-slate-200`}
+              className={`${actionClass} text-toast-muted`}
             >
               Add note
             </button>
@@ -179,7 +179,7 @@ export default function QuickLogProvider({ children, after }: Props) {
         {toast?.kind === 'logged' && toast.noteOpen && (
           <form
             onSubmit={(event) => handleSaveNote(event, toast.log)}
-            className="bg-slate-800 p-3 text-white"
+            className="bg-toast p-3 text-white"
           >
             <label className="block text-sm">
               Note for "
@@ -191,7 +191,7 @@ export default function QuickLogProvider({ children, after }: Props) {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="e.g. half a cup, left some"
-                className="mt-1 block w-full rounded-lg border border-slate-500 bg-white px-3 py-2.5 text-base text-slate-900"
+                className="mt-1 block w-full rounded-lg border border-slate-500 bg-surface px-3 py-2.5 text-base text-slate-900"
               />
             </label>
             <div className="mt-2 flex justify-end gap-2">
@@ -199,7 +199,7 @@ export default function QuickLogProvider({ children, after }: Props) {
                 type="button"
                 disabled={busy}
                 onClick={() => setToast(null)}
-                className={`${actionClass} text-slate-200`}
+                className={`${actionClass} text-toast-muted`}
               >
                 Cancel
               </button>

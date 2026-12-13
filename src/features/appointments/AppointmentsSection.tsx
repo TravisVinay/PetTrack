@@ -80,7 +80,7 @@ export default function AppointmentsSection() {
         {hasPets && (
           <Link
             to="/health/appointments/new"
-            className="flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700"
+            className="flex min-h-11 items-center px-1 text-sm font-semibold text-teal-700 dark:text-teal-300"
           >
             + Add
           </Link>
@@ -124,7 +124,7 @@ export default function AppointmentsSection() {
                     <button
                       type="button"
                       onClick={() => setShowAllPast((v) => !v)}
-                      className="mt-1 min-h-11 px-1 text-sm font-semibold text-teal-700"
+                      className="mt-1 min-h-11 px-1 text-sm font-semibold text-teal-700 dark:text-teal-300"
                     >
                       {showAllPast
                         ? 'Show fewer'
