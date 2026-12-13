@@ -13,6 +13,8 @@ urgently your pet needs a vet.
 - One-tap logs (fed, walked, bath, groomed) with who did it and when, plus Undo
 - Today view: what's done and what's left, today's medication doses, the next vet visit
 - Medication schedules and doses
+- Reminders on Today for due doses, upcoming vet visits and overdue baths
+- Care history and a weight chart for each pet
 - Vet appointments and saved clinic info with tap-to-call
 - Shared households with invite links; changes sync live between members
 - "Something's wrong?" symptom check: an emergency red-flag check first, then guided

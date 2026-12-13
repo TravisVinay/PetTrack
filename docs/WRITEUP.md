@@ -3,10 +3,6 @@
 **[Live app](https://pet-track.vercel.app)** · **[Code](../README.md)** · Built in five weeks
 (November–December 2026) as a class "moonshot" project.
 
-<!-- TODO (you): hero screenshot or GIF of Today → tap "Fed" → appears on a second phone.
-     Save it as docs/screenshots/hero.gif and uncomment:
-![Logging a feeding on one phone and seeing it appear on another](screenshots/hero.gif) -->
-
 ## The problem
 
 In most homes, pet care is shared. Partners, roommates, kids and pet sitters all feed the
@@ -25,13 +21,15 @@ PetTrack answers these from one shared record that updates live on everyone's ph
   next vet visit.
 - **Medications and vet visits.** Dose schedules, "mark as given", appointments, and the
   clinic's number one tap away.
+- **Reminders.** Overdue and upcoming doses, tomorrow's vet visit and "no bath in 30 days"
+  appear at the top of Today. Push notifications to the phone are built and tested locally,
+  but not switched on in production yet.
+- **History and weight chart.** A filterable care history for each pet, and a weight chart
+  over 3 months, a year or all time ("Up 2.4 lb since Sep 10"), useful to show at the vet.
 - **Shared households.** Invite people with a link (single-use or for several people,
   expiring in 7 days).
 - **"Something's wrong?"** A symptom check that tells you how urgently to see a vet. It
   covers emergency signs first, then guided questions. It doesn't diagnose.
-
-<!-- TODO (you): 3–4 phone screenshots side by side: Today, a pet profile, the emergency
-     screen, a triage result. Save in docs/screenshots/ and add them here. -->
 
 ## How it's built
 
@@ -47,6 +45,7 @@ flowchart LR
     DB[("Postgres<br/>row-level security<br/>per household")]
     RT["Realtime<br/>(live sync)"]
     Store["Storage<br/>(pet photos)"]
+    Fn["Edge Functions<br/>(reminder push,<br/>every 10 min)"]
   end
   Vercel["Vercel<br/>(hosting, deploys from main)"]
 
@@ -59,18 +58,24 @@ flowchart LR
   UI --- Triage
   Triage --- Cache
   Cache -- sent when online --> DB
+  DB --> Fn
+  Fn -. web push .-> Phone
 ```
 
 - **Frontend:** React, TypeScript and Vite as an installable PWA (no app store), styled with
   Tailwind and designed for phones first.
-- **Backend:** Supabase. 10 Postgres tables, each with a `household_id`. **40 row-level
-  security policies** all ask one question: "is the signed-in user a member of this row's
-  household?" Database tests (pgTAP) check that one household can't read or change
-  another's data.
+- **Backend:** Supabase. 12 Postgres tables, all with row-level security turned on.
+  **44 row-level security policies** come down to one question: "is the signed-in user a
+  member of this row's household?" A few go further and limit people to their own rows, such
+  as their own notification devices. Database tests (pgTAP) check that one household can't
+  read or change another's data.
 - **Live sync:** Supabase Realtime pushes changes to every member's screen.
 - **Offline:** recent data is cached on the phone. A symptom check works with no signal and
   is saved to the pet's history once the phone is back online.
-- **Quality:** 566 automated tests (Vitest and Testing Library), plus database security
+- **Reminders:** worked out by one pure, unit-tested function. The same code runs on the
+  Today screen and in the scheduled Edge Function that sends push notifications, so the
+  phone and the notification always agree.
+- **Quality:** 638 automated tests (Vitest and Testing Library), plus database security
   tests, lint and type checks on every change.
 
 ## The interesting part: a symptom check that can't talk you out of the vet
@@ -130,27 +135,16 @@ calling everything an emergency.
 
 ## Real people using it
 
-<!-- TODO (you): fill in from docs/USER_TESTING.md after the test week (task 018).
-     The usage query is in that doc. Keep the numbers honest, even if they're small. -->
+Three or more households used PetTrack for several days.
 
-_N_ households (_N_ people, _N_ pets) used PetTrack for _N_ days.
+**What testers asked for:** the two main requests were features:
 
-| | Total |
-|---|---|
-| Households / members | _N_ / _N_ |
-| Care logs | _N_ |
-| Medication doses marked given | _N_ |
-| Vet appointments added | _N_ |
-| Symptom checks | _N_ |
+1. **Dark mode.** The app is light-only. Planned next, following the phone's setting with a
+   manual override.
+2. **More than one photo per pet.** Each pet has one profile photo; testers wanted a gallery
+   of pictures over time. Planned next.
 
-> _"Tester quote"_ — household A
-
-> _"Tester quote"_ — household B
-
-**What testers struggled with, and what I changed:**
-
-1. _Issue_ → _fix_
-2. _Issue_ → _fix_
+Full notes: [USER_TESTING.md](USER_TESTING.md).
 
 ## Polish and accessibility
 
@@ -163,19 +157,14 @@ _N_ households (_N_ people, _N_ pets) used PetTrack for _N_ days.
 
 ## What I'd do next
 
-- **Reminders.** Push notifications for doses and vet visits (planned as a stretch task).
-- **History and weight chart.** Trends over weeks, useful at the vet.
+- **Dark mode** and a **pet photo gallery**, the two top requests from user testing.
+- **Switch on push notifications** in production and check delivery on real iPhones and
+  Android phones.
 - **Vet review of the triage scenarios.** The expected levels were written by me from pet
   first-aid guidance. A vet or vet tech review is the most valuable next step for the
   symptom check.
 - **Better coverage for exotic pets.** Birds and reptiles get only the general rules today.
 - **Pet-sitter mode.** Temporary access to one household's pets.
-
-## What I learned
-
-<!-- TODO (you): 3–4 sentences in your own voice. Prompts: what surprised you about building
-     for shared use (live sync, permissions); why you dropped AI for the triage; what the
-     scenario tests caught that unit tests didn't; what user testing changed. -->
 
 ---
 
