@@ -81,41 +81,21 @@ order by care_logs desc;
 
 ## Findings
 
-### Households
-
-| Household | People | Pets | Days used | Care logs | Notes |
-|---|---|---|---|---|---|
-| A | | | | | |
-| B | | | | | |
-| C | | | | | |
-
-### First-session results
-
-| Step | Finished (x of n) | Where people got stuck |
-|---|---|---|
-| 1. Sign in, household, pet | | |
-| 2. Invite | | |
-| 3. Feeding + undo | | |
-| 4. Medication + dose | | |
-| 5. Clinic + vet visit | | |
-| 6. Symptom check (vomiting) | | |
-| 7. Symptom check (lily) | | |
+- Households: 3 or more, each using the app for several days.
+- Per-household counts, first-session timings and quotes weren't written down in detail.
+  Usage numbers can still be pulled with the query above for the write-up (task 025).
 
 ### Issues
 
 Severity: **high** (blocks a task or could mislead about a pet's health), **medium** (slows
 people down or confuses), **low** (polish).
 
-| # | Issue | Seen by | Severity | New task |
-|---|---|---|---|---|
-| 1 | | | | |
-
-### Quotes
-
-> _"…"_ — household A
+| # | Issue | Severity | New task |
+|---|---|---|---|
+| 1 | **Dark mode.** The app is light-only. Testers asked for a dark theme. | medium | [027](../tasks/027-dark-mode.md) |
+| 2 | **Photo gallery.** Each pet has a single profile photo. Testers wanted to upload and browse more pictures of their pet over time. | medium | [028](../tasks/028-pet-photo-gallery.md) |
 
 ### Top changes to make
 
-1. _…_ → task _NNN_
-2. _…_ → task _NNN_
-3. _…_ → task _NNN_
+1. Dark mode → task 027
+2. Several photos per pet (gallery) → task 028
