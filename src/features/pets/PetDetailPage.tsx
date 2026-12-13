@@ -6,6 +6,7 @@ import { useLoad } from '../../lib/useLoad.ts'
 import MedicationsSection from '../medications/MedicationsSection.tsx'
 import CheckHistory from '../triage/CheckHistory.tsx'
 import WeightSection from '../weights/WeightSection.tsx'
+import PhotoGallery from '../photos/PhotoGallery.tsx'
 import PetCareControls from '../logs/PetCareControls.tsx'
 import RecentActivity from '../logs/RecentActivity.tsx'
 import {
@@ -125,6 +126,10 @@ function PetDetails({ pet, onChanged }: { pet: Pet; onChanged: () => void }) {
       </div>
 
       <div className="mt-5">
+        <PhotoGallery pet={pet} />
+      </div>
+
+      <div className="mt-5">
         <RecentActivity petId={pet.id} nameOf={nameOf} />
       </div>
 
@@ -166,8 +171,9 @@ function PetDetails({ pet, onChanged }: { pet: Pet; onChanged: () => void }) {
       {confirming ? (
         <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3">
           <p className="text-sm text-red-900">
-            Remove {pet.name}? This also deletes their logs, medications and
-            appointments for everyone in the household. It can't be undone.
+            Remove {pet.name}? This also deletes their logs, medications,
+            appointments and photos for everyone in the household. It can't be
+            undone.
           </p>
           <div className="mt-3 flex gap-3">
             <button

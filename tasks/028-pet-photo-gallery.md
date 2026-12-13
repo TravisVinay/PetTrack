@@ -2,7 +2,7 @@
 id: "028"
 title: Pet photo gallery
 week: 5
-status: todo
+status: done
 depends: ["006"]
 ---
 
@@ -24,5 +24,28 @@ photo. Requested in user testing (018).
 - Check at phone width; **You:** try uploading several photos from your phone
 
 ## Done when
-- [ ] On a phone, a person can add several photos to a pet, browse them, delete one, and set one as the profile photo
-- [ ] Another household member sees the same photos; other households can't
+- [x] On a phone, a person can add several photos to a pet, browse them, delete one, and set one as the profile photo
+- [x] Another household member sees the same photos; other households can't
+
+## Notes
+- Migration `20261213000000_pet_photo_gallery.sql`: `pet_photos` (household RLS, insert only
+  as yourself, no updates; check constraint keeps `path` under
+  `<household_id>/<pet_id>/gallery/`; realtime broadcast trigger). Existing `pet-photos`
+  storage policies cover the files unchanged. Applied locally and to the hosted project
+  (`db push --remote` also applied task 026's pending push migration).
+- Feature code in `src/features/photos/`: `photosApi.ts`, pure logic in `gallery.ts`
+  (tested), `PhotoGallery` on the pet page (grid of 9, then "Show all"), and
+  `PhotoViewerPage` at `/pets/:petId/photos/:photoId`, outside AppLayout so it's full screen.
+- "Set as profile photo" copies the file to a new `pets.photo_path`, so the profile and the
+  gallery never share a file and deleting either can't break the other.
+- Up to 20 photos per pick, uploaded one at a time with progress; partial failures are
+  counted and the rest kept. Signed links are cached per file (reused with 15+ minutes
+  left) so the gallery's live-sync reloads don't re-download photos.
+- Deleting a pet reads its gallery paths first and removes the files best-effort.
+- Checked: unit and page tests, pgTAP `pet_photos.test.sql`, and the real Storage calls
+  (upload, signed links, copy, cross-household denial) against the local stack.
+- Not done: captions (column left out until there's a UI for it); no thumbnails, since
+  image transformations are a paid Supabase feature, so the grid lazy-loads the resized
+  1024 px images.
+- Local setup: Windows had reserved ports 54309-54408 (Hyper-V/WinNAT); fixed with an
+  administered exclusion for 54320-54329.

@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase.ts'
 import type { PetFields } from './petForm.ts'
 import { resizeImage } from './resizeImage.ts'
 import { recordWeight } from '../weights/weightsApi.ts'
+import { listPhotoPaths, removePhotoFiles } from '../photos/photosApi.ts'
 
 const BUCKET = 'pet-photos'
 const SIGNED_URL_SECONDS = 60 * 60
@@ -164,7 +165,11 @@ export async function updatePet(
 }
 
 export async function deletePet(pet: Tables<'pets'>): Promise<void> {
+  // Gallery rows go with the pet, so read their file paths first. If that fails,
+  // still delete the pet: leftover files are harmless.
+  const galleryPaths = await listPhotoPaths(pet.id).catch(() => [])
   const { error } = await supabase.from('pets').delete().eq('id', pet.id)
   if (error) throw error
   await removePhoto(pet.photo_path)
+  await removePhotoFiles(galleryPaths)
 }

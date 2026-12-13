@@ -139,6 +139,26 @@ isOneToOne: false
       referencedColumns: ["id","household_id"]
     }
                   ]
+                },"pet_photos": {
+                  Row: {
+                    "created_at": string,"household_id": string,"id": string,"path": string,"pet_id": string,"uploaded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"household_id": string,"id"?: string,"path": string,"pet_id": string,"uploaded_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"household_id"?: string,"id"?: string,"path"?: string,"pet_id"?: string,"uploaded_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pet_photos_pet_id_household_id_fkey"
+      columns: ["pet_id","household_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["id","household_id"]
+    }
+                  ]
                 },"pets": {
                   Row: {
                     "birthday": string | null,"breed": string | null,"created_at": string,"feedings": (string)[],"household_id": string,"id": string,"name": string,"neutered": boolean | null,"notes": string | null,"photo_path": string | null,"quick_logs": (string)[],"sex": string,"species": string,"weight_kg": number | null

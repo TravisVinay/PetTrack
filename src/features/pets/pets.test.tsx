@@ -29,6 +29,9 @@ vi.mock('../medications/medicationsApi.ts', () => ({
 vi.mock('../weights/weightsApi.ts', () => ({
   listWeights: vi.fn(async () => []),
 }))
+vi.mock('../photos/photosApi.ts', () => ({
+  listPhotos: vi.fn(async () => []),
+}))
 vi.mock('../triage/symptomChecksApi.ts', () => ({
   listSymptomChecks: vi.fn(async () => []),
 }))

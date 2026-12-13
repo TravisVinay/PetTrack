@@ -13,6 +13,7 @@ import PetDetailPage from './features/pets/PetDetailPage.tsx'
 import PetFormPage from './features/pets/PetFormPage.tsx'
 import PetsPage from './features/pets/PetsPage.tsx'
 import SettingsPage from './features/settings/SettingsPage.tsx'
+import PhotoViewerPage from './features/photos/PhotoViewerPage.tsx'
 import TodayPage from './features/today/TodayPage.tsx'
 import TriageResultPage from './features/triage/TriageResultPage.tsx'
 import EmergencyPage from './features/triage/EmergencyPage.tsx'
@@ -27,6 +28,11 @@ export default function App() {
           {/* Outside HouseholdGate: people joining have no household yet. */}
           <Route path="join/:code" element={<JoinHouseholdPage />} />
           <Route element={<HouseholdGate />}>
+            {/* Full screen, so outside the app's header and bottom nav. */}
+            <Route
+              path="pets/:petId/photos/:photoId"
+              element={<PhotoViewerPage />}
+            />
             <Route element={<AppLayout />}>
               <Route index element={<TodayPage />} />
               <Route path="pets" element={<PetsPage />} />

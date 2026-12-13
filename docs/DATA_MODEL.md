@@ -22,6 +22,7 @@ households ──< household_members >── auth.users
               ──< medications ──< medication_doses
               ──< appointments
               ──< weights
+              ──< pet_photos
               ──< symptom_checks
 ```
 
@@ -35,10 +36,11 @@ households ──< household_members >── auth.users
 | `medication_doses` | One dose that was given | `medication_id`, `given_by`, `given_at`, `note` |
 | `appointments` | A vet visit | `pet_id`, `starts_at`, `clinic`, `reason`, `notes` |
 | `weights` | A weight measurement | `pet_id`, `weight_kg`, `measured_at` |
+| `pet_photos` | A photo in a pet's gallery | `pet_id`, `path`, `uploaded_by`, `created_at` |
 | `symptom_checks` | A saved "something is wrong" check | `pet_id`, `input`, `red_flags`, `result`, `urgency`, `created_by`, `created_at` |
 
 All ids are UUIDs. Deleting a household deletes everything in it; deleting a pet deletes its
-logs, medications, appointments, weights and symptom checks.
+logs, medications, appointments, weights, gallery photos and symptom checks.
 
 ### Allowed values
 
@@ -59,6 +61,9 @@ logs, medications, appointments, weights and symptom checks.
   Files are stored as `<household_id>/<pet_id>/<file>.jpg`, and storage policies allow only
   members of that household to read or write them. The app shows photos through signed
   links that expire after an hour.
+- `pet_photos.path` points into the same bucket, under `<household_id>/<pet_id>/gallery/`; a
+  check constraint keeps it inside its own pet's folder. "Set as profile photo" copies the
+  file to a new `pets.photo_path`, so the gallery and the profile never share a file.
 - `pets.feedings` is the pet's daily feeding checklist, a list of names the household
   chooses (e.g. `Breakfast`, `Dinner`, `Has kibble`; at most 8). Checking an item off
   creates a `care_logs` row with `type = 'fed'` and `label` set to the item's name. An item
@@ -104,6 +109,7 @@ logs, medications, appointments, weights and symptom checks.
 | `household_members` | members | not from the app yet (invites, task 014) | own `display_name` | owner removes others; members can leave |
 | `pets` and everything under them | members | members | members | members |
 | `symptom_checks` | members | members | nobody | members |
+| `pet_photos` | members | members, as themselves | nobody | members |
 
 ## Working with the database
 
