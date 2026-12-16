@@ -1,0 +1,79 @@
+1
+00:00:00,500 --> 00:00:04,964
+This is PetTrack, a shared pet care tracker I built in five weeks.
+
+2
+00:00:05,014 --> 00:00:10,132
+In most homes, pet care is shared, and the same questions come up every day.
+
+3
+00:00:10,182 --> 00:00:15,691
+Did anyone feed the dog? Were the pills given? When is the vet visit?
+
+4
+00:00:16,791 --> 00:00:19,705
+The Today view answers those at a glance.
+
+5
+00:00:19,755 --> 00:00:26,204
+It shows which feedings are done and who did them, plus reminders for meds, vet visits and overdue baths.
+
+6
+00:00:26,254 --> 00:00:31,957
+Further down are today's medication doses and the next vet visit, with the clinic one tap away.
+
+7
+00:00:33,057 --> 00:00:36,851
+Everyone in the household shares one record that updates live.
+
+8
+00:00:36,901 --> 00:00:43,169
+When Sam taps Dinner on one phone, it appears on Alex's phone right away, with who did it and when.
+
+9
+00:00:44,269 --> 00:00:48,653
+Medications have schedules, and one tap marks a dose as given.
+
+10
+00:00:48,703 --> 00:00:52,437
+So nobody doubles up on a dose, or forgets one.
+
+11
+00:00:53,537 --> 00:00:58,110
+Each pet has its own page with medications, health checks and photos.
+
+12
+00:00:58,160 --> 00:01:01,919
+A weight chart and full care history are ready to show at the vet.
+
+13
+00:01:03,019 --> 00:01:07,828
+When something seems wrong, the symptom check helps decide how urgent it is.
+
+14
+00:01:07,878 --> 00:01:12,672
+It asks about emergency signs first, then what's different about the pet.
+
+15
+00:01:12,722 --> 00:01:17,710
+Biscuit has vomited twice and is eating less, so the advice is to call the vet.
+
+16
+00:01:17,760 --> 00:01:23,174
+It also notices he takes Apoquel, and suggests asking whether it's a side effect.
+
+17
+00:01:24,274 --> 00:01:30,237
+Emergency signs, like a male cat straining to pee, skip straight to an emergency screen.
+
+18
+00:01:30,287 --> 00:01:36,540
+The check uses fixed, tested rules, not AI, and it never says a pet doesn't need a vet.
+
+19
+00:01:37,640 --> 00:01:42,614
+PetTrack is live at pet-track.vercel.app, and the code is on GitHub.
+
+20
+00:01:42,664 --> 00:01:44,628
+Thanks for watching!

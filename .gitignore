@@ -21,3 +21,7 @@ supabase/.branches/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Demo recording (test credentials and build output)
+demo/.demo-session.json
+demo/build/
